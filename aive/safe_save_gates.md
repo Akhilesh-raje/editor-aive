@@ -16,3 +16,13 @@ Known v1 limit: paragraphs containing tracked changes cannot be edited in AIVE E
 - Master Vision (theme colours and fonts): 4 pages before and after; page images differ by a handful of pixels. Losing the theme references does not change this page's look, because each colour is written as a plain value (a later change of theme would not recolour it).
 - Internship report: **20 pages become 19**. Visible on the pages compared (1, 3, 6, 7): the space above headings shrinks, so text moves up and later page breaks change. Which lost or rewritten property causes it is not confirmed.
 - Word itself not checked.
+
+**S-a to S-d, S-f, S-g, 2026-12-09:**
+| Gate | Result | Evidence |
+|---|---|---|
+| S-a | **PASS** | every non-export save goes through `aive_save` (`cmd/file.rs`); end to end through the real endpoint |
+| S-b | **PASS** | seven files (four research documents, Internship report copy, SYNTHETIC tracked-changes file, made-up theme-colour file): unchanged save leaves every part byte-equal; after one typed edit only `word/document.xml` differs, only in `<w:t>` text; theme, table, numbering, revision-id and ins/del counts identical. LibreOffice/Word not opened for these copies |
+| S-c | **PASS** | `tests/aive_safe_save.rs` and AIVE `tests/test_editor_check.py`: new paragraphs, formatting, ambiguous twins, tracked-change paragraphs refused |
+| S-d | **PARTIAL** | an export writes a new file only; the warning is a permanent line in the AIVE panel and the refusal messages, not a prompt at the moment of export |
+| S-f | **PASS** | outside change refused, outside bytes intact (engine test) |
+| S-g | **PASS** with a limit | temporary file, read back, rename; fsync of file and folder (not testable here); left-overs removed at open; 10 backups per document. The midway stop is simulated by a failing check, not a killed process |

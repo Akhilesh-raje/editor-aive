@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as folder:
     document.save(source)
     with client.WordCraft(folder) as editor:
         editor.call("open_document", path=str(source))
-        editor.call("save_document", path=str(saved))
+        editor.call("execute", command="file.save", params={"path": str(saved), "copy": True})   # the writer itself: an export, not Safe save
     before, after = references(source), references(saved)
     lost = before - after
     print(f"theme-colour references: {sum(before.values())} before, {sum((before & after).values())} kept")

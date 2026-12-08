@@ -9,11 +9,12 @@ DOCS="$HOME/.aive/wordcraft-docs"
 SOCK="${XDG_RUNTIME_DIR:?}/${WAYLAND_DISPLAY:?needs a Wayland session}"
 net=()
 if [ "${1:-}" = "--with-aive" ]; then net=(--share-net); shift; fi
-mkdir -p "$DOCS"
+BACKUPS="$HOME/.aive/editor-backups"
+mkdir -p "$DOCS" "$BACKUPS"
 exec bwrap --unshare-all "${net[@]}" --die-with-parent --new-session --clearenv \
   --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib /lib64 \
   --ro-bind-try /etc/ld.so.cache /etc/ld.so.cache --ro-bind-try /etc/alternatives /etc/alternatives --ro-bind-try /etc/fonts /etc/fonts \
   --proc /proc --dev /dev --dev-bind-try /dev/dri /dev/dri --ro-bind /sys /sys --tmpfs /tmp --dir /tmp/home --dir /tmp/run \
   --ro-bind "$SOCK" /tmp/run/wayland-0 --setenv XDG_RUNTIME_DIR /tmp/run --setenv WAYLAND_DISPLAY wayland-0 \
   --setenv PATH /usr/bin --setenv HOME /tmp/home --setenv LANG C.UTF-8 \
-  --bind "$DOCS" "$DOCS" --ro-bind "$SRC/target/release/wordcraft" /opt/aive-editor --chdir "$DOCS" /opt/aive-editor "$@"
+  --bind "$DOCS" "$DOCS" --bind "$BACKUPS" /tmp/backups --setenv AIVE_BACKUPS /tmp/backups --ro-bind "$SRC/target/release/wordcraft" /opt/aive-editor --chdir "$DOCS" /opt/aive-editor "$@"

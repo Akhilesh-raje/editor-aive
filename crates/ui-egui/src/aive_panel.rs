@@ -93,6 +93,7 @@ pub(crate) fn show(app: &WordApp, ui: &mut Ui) {
     ui.ctx().request_repaint_after(AGAIN);
     egui::Panel::right("aive-panel").resizable(true).default_size(260.0).show_inside(ui, |ui| {
         ui.heading("AIVE");
+        ui.label("Save keeps your file as it was apart from the words you retype. Export writes a copy that may lose formatting.");
         let guard = STATE.lock().unwrap_or_else(|e| e.into_inner());
         let Some(state) = guard.as_ref() else { return };
         match &state.answer {

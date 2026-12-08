@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as folder:
     document.save(source)
     with client.WordCraft(folder) as editor:
         editor.call("open_document", path=str(source))
-        editor.call("save_document", path=str(saved))
+        editor.call("execute", command="file.save", params={"path": str(saved), "copy": True})   # the writer itself: an export, not Safe save
     before, after = slots(source), slots(saved)
     print(f"theme references: {sum(before.values())} before, {sum(after.values())} after")
     assert before, "the made-up file has no theme references"

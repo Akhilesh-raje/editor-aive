@@ -322,12 +322,29 @@ fn read_document(s: &Session, path: &str, v: &Value) -> Result<(Document, bool),
         if bytes.is_empty() {
             (normal_document(s), false)
         } else {
-            crate::io::open_bytes_in(path, &bytes, password, &s.region()).map_err(CmdError::Failed)?
+            let read = crate::io::open_bytes_in(path, &bytes, password, &s.region()).map_err(CmdError::Failed)?;
+            // AIVE patch 007: Safe save patches the file as it was opened.
+            #[cfg(not(target_arch = "wasm32"))]
+            crate::aive_save::remember(std::path::Path::new(path), bytes);
+            read
         }
     } else if crate::io::is_empty_file(std::path::Path::new(path)) {
         (normal_document(s), false)
     } else {
-        crate::io::open_path_in(std::path::Path::new(path), password, &s.region()).map_err(CmdError::Failed)?
+        // AIVE patch 007: the bytes that are parsed are the bytes that are recorded.
+        #[cfg(not(target_arch = "wasm32"))]
+        let docx = std::path::Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case("docx")).then(|| std::fs::read(path).ok()).flatten();
+        #[cfg(target_arch = "wasm32")]
+        let docx: Option<Vec<u8>> = None;
+        match docx {
+            Some(bytes) => {
+                let read = crate::io::open_bytes_in(path, &bytes, password, &s.region()).map_err(CmdError::Failed)?;
+                #[cfg(not(target_arch = "wasm32"))]
+                crate::aive_save::remember(std::path::Path::new(path), bytes);
+                read
+            }
+            None => crate::io::open_path_in(std::path::Path::new(path), password, &s.region()).map_err(CmdError::Failed)?,
+        }
     };
     let ext = std::path::Path::new(path).extension().and_then(std::ffi::OsStr::to_str).unwrap_or("").to_ascii_lowercase();
     if let Some(lang) = s.prefs.default_language.as_ref().or(s.editing_lang.as_ref())
@@ -409,6 +426,10 @@ fn save(s: &mut Session, v: &Value) -> CmdResult {
     if as_copy && p::str(v, "path").is_none() {
         return Err(CmdError::Params("`copy` needs a `path`: the copy has to go somewhere".into()));
     }
+    // AIVE patch 007: this program's writer may lose formatting, so a copy goes to a new file only.
+    if as_copy && p::str(v, "path").is_some_and(|p| std::path::Path::new(p).exists()) {
+        return Err(CmdError::Params("Export copy (may lose formatting) writes a new file only; that one already exists.".into()));
+    }
     let path = match p::str(v, "path").map(std::path::PathBuf::from).or_else(|| s.path.clone()) {
         Some(p) => p,
         None => {
@@ -465,6 +486,15 @@ fn save(s: &mut Session, v: &Value) -> CmdResult {
         Some(_) => {
             return Err(CmdError::Params(format!("`format` is \"{FORMAT_WORD_2003}\" or \"{FORMAT_FLAT_OPC}\", and only for an .xml file")));
         }
+    }
+    // AIVE patch 007: Safe save. Only a copy (above) or a page image/PDF/plain text uses this program's writer.
+    #[cfg(not(target_arch = "wasm32"))]
+    if !as_copy && !["pdf", "png", "txt", "md", "html"].contains(&ext.as_str()) {
+        crate::aive_save::save(s, &path).map_err(CmdError::Failed)?;
+        s.path = Some(path.clone());
+        s.disk_stamp = crate::io::file_stamp(&path);
+        s.dirty = false;
+        return Ok(json!({"saved": true, "path": path.to_string_lossy(), "encrypted": false, "safeSave": true}));
     }
     // Undone below if the write fails: a failed save (no permission, disk full, a bad path)
     // must not leave the document's own save stamps — zoom, modified/created, author, revision —
