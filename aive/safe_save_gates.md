@@ -7,7 +7,7 @@
 | S-d Export | the old writer remains only as "Export copy (may lose formatting)", always to a new file, never over the original, with the warning shown |
 | S-e Looks | LibreOffice renders of the original and a WordCraft-writer copy of two documents; say which lost families visibly change the page |
 | S-f External change (added by the owner before the end-to-end run) | the original is recorded at open (SHA-256 or its exact bytes); if the file on disk differs at Save, Save is refused with a message that it was changed outside AIVE Editor, offering to save as a copy. Test: open, change the file outside, edit, Save: refused and the outside change intact |
-| S-g Atomic write (added with S-f) | write a temporary file in the same folder, re-open and validate it, then rename over the original; keep the previous version as a backup in a sidecar folder (not next to the original, not in git). Test: a write stopped midway leaves the original unchanged |
+| S-g Atomic write (added with S-f) | write a temporary file in the same folder, re-open and validate it, then rename over the original; keep the previous version as a backup in a sidecar folder (not next to the original, not in git). Test: a write stopped midway leaves the original unchanged. Added by the owner: fsync the temporary file before the rename and the folder after it; delete left-over AIVE temporary files at the next open; keep at most the last 10 backups per document, oldest removed first |
 
 Known v1 limit: paragraphs containing tracked changes cannot be edited in AIVE Editor yet (K2 adds this).
 
