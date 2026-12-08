@@ -27,6 +27,8 @@ macro_rules! tl {
 }
 
 pub mod a11y;
+#[cfg(not(target_arch = "wasm32"))]
+mod aive_panel;
 pub mod a11y_pane;
 pub mod backstage;
 pub mod canvas;

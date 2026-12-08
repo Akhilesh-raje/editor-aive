@@ -33,3 +33,18 @@ Note (before any change): (b) requires the credit "WordCraft by the ArtCraft tea
 | P-c Read only | the panel never changes the document |
 | P-d Boundary | no WordCraft type crosses into AIVE; the bridge speaks AIVE's HTTP contract |
 | P-e Real file | works on a copy of the Internship report |
+
+## Theme colours (patch 007), 2026-12-09
+`aive/test_theme_colours.py`: upstream keeps 0 of 2241 theme-colour references. Not patched yet: the shared library (`craft-docx`) turns each theme colour into a plain colour when reading and has no code to write one, so patch 001's method (add fields in this repository) cannot work.
+
+## Also lost or rewritten on save (separate from theme colours; five gate (f) files)
+Fewer occurrences after saving, by element or attribute; not each one proven to change appearance: `w:tblPr` 2184, `w:rsid` 644 and `w:rsidR`/`RPr`/`Sect`, `w:tblInd` 401, `w:spacing` with `after`/`before`/`line` 280, `w:shd`/`fill` 218, `w:tcPr` 196 (these look like conditional table-style formatting), `w:unhideWhenUsed` 56, `w:hint` 16, `w:tblLayout` 9, `w:numPr` 4, `w:fldSimple` 2 (may be rewritten as a complex field).
+
+### Panel results, 2026-12-09
+| Gate | Result | Evidence |
+|---|---|---|
+| P-a Lists | **PENDING** | endpoint answers (AIVE tests) and the panel's line formatting is tested; the panel has not been seen on screen |
+| P-b Offline | **PENDING** | an unreachable API shows "AIVE offline" in the code; not run |
+| P-c Read only | **PASS** | `show` takes `&WordApp`: the compiler forbids changing the document |
+| P-d Boundary | **PASS** | only strings and JSON cross; `POST /api/editor/check` |
+| P-e Real file | **PARTIAL** | the endpoint answered all 163 paragraphs of the Internship report copy in 0.24 s; not through the panel itself |

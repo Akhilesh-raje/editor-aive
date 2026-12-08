@@ -7,5 +7,6 @@
 | 003 | Visible name "AIVE Editor" | `apps/`, `crates/{ui-egui,mcp,engine}` | re-run `python3 aive/rename.py` |
 | 004 | No ArtCraft links or community button; credit "Based on WordCraft by the ArtCraft team"; sample link and MCP website removed | `credits.rs`, `title_bar.rs`, `commands.rs`, `sample.rs`, `mcp/src/server.rs`, `NOTICE` | re-apply |
 | 005 | AIVE icon in place of every WordCraft icon and ArtCraft logo file | `assets/app-icon/`, `docs/brand/*.png,*.svg` | `python3 aive/icons.py` |
+| 006 | AIVE side panel, read only, calls 127.0.0.1:8000 | `crates/ui-egui/src/aive_panel.rs`, `lib.rs`, `app/frame.rs`, `Cargo.toml` | re-apply the two lines in `lib.rs` and `frame.rs` |
 
 New files, not patches: `AIVE_GATES.md`, `PATCHES.md`, `DEPENDENCY_REGISTER.md`, `aive-sandbox.sh`, `aive-editor.sh`, `aive/`.
