@@ -24,3 +24,12 @@ Note (before any change): (b) requires the credit "WordCraft by the ArtCraft tea
 | (e) Theme fonts | **PASS** | `aive/test_theme_fonts.py`: upstream 288 to 72 references, fork 288 to 288; the four research documents 576 to 576 (upstream 360) |
 | (f) Open and save | **FAIL** | five files: no part lost, but the editor rewrites parts from its own model (research files 11 of 17 parts differ; Internship report 10 of 11 and 3 added). Real losses in `styles.xml`: theme colours (1277 `themeColor` and 469 `themeFill` to 0) and revision ids. Do not treat a save from this editor as faithful |
 | (g) Patch record | **PASS** | PATCHES.md 001 to 005 |
+
+## AIVE panel (committed 2026-12-09, before its code)
+| Gate | Pass mark |
+|---|---|
+| P-a Lists | a side panel lists the document's paragraphs, each with its Claim Lock result and evidence verdict, from the AIVE API at 127.0.0.1:8000 only |
+| P-b Offline | with the API down the panel shows "AIVE offline" and the editor still works |
+| P-c Read only | the panel never changes the document |
+| P-d Boundary | no WordCraft type crosses into AIVE; the bridge speaks AIVE's HTTP contract |
+| P-e Real file | works on a copy of the Internship report |
