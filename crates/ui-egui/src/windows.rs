@@ -60,10 +60,10 @@ fn channel_title(name: &str, dirty: bool, app: &str) -> String {
 mod channel_title_tests {
     #[test]
     fn the_channel_name_stays_in_every_document_title() {
-        assert_eq!(super::channel_title("Document1", false, "WordCraft"), "Document1 - WordCraft");
-        assert_eq!(super::channel_title("Document1", true, "WordCraft"), "Document1 • - WordCraft");
-        assert_eq!(super::channel_title("Letter", false, "WordCraft Nightly"), "Letter - WordCraft Nightly");
-        assert_eq!(super::channel_title("Letter", true, "WordCraft Nightly"), "Letter • - WordCraft Nightly");
+        assert_eq!(super::channel_title("Document1", false, "AIVE Editor"), "Document1 - AIVE Editor");
+        assert_eq!(super::channel_title("Document1", true, "AIVE Editor"), "Document1 • - AIVE Editor");
+        assert_eq!(super::channel_title("Letter", false, "AIVE Editor Nightly"), "Letter - AIVE Editor Nightly");
+        assert_eq!(super::channel_title("Letter", true, "AIVE Editor Nightly"), "Letter • - AIVE Editor Nightly");
     }
 }
 

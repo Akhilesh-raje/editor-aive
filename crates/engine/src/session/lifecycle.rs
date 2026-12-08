@@ -113,7 +113,7 @@ impl Session {
             goal_x,
             page_hint,
             registry,
-            author: "WordCraft User".into(),
+            author: "AIVE Editor User".into(),
             initials: String::new(),
             painter: None,
             copied_format: None,

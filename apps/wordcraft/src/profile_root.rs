@@ -14,7 +14,7 @@ use std::path::PathBuf;
 use craft_nightly::AppProfileSpec;
 
 pub const APP_ID: &str = "wordcraft";
-pub const DISPLAY_NAME: &str = "WordCraft";
+pub const DISPLAY_NAME: &str = "AIVE Editor";
 pub const STABLE_PACKAGE_ID: &str = "ai.storyteller.wordcraft";
 pub const NIGHTLY_PACKAGE_ID: &str = "ai.storyteller.wordcraft.nightly";
 pub const STABLE_DIR_NAMES: &[&str] = &["wordcraft", "WordCraft", "craft-fonts", "Craft Fonts"];
