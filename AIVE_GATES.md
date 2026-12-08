@@ -13,3 +13,14 @@ A temporary shell (AIVE-ARCH-001 Layer A), forked from storytold/wordcraft 244df
 | (g) Patch record | every change to upstream files is a numbered patch in PATCHES.md |
 
 Note (before any change): (b) requires the credit "WordCraft by the ArtCraft team", so (c) allows the ArtCraft name in that credit (About and NOTICE) and in the upstream licence files, and nowhere else the user can see.
+
+## Results, 2026-12-09
+| Gate | Result | Evidence |
+|---|---|---|
+| (a) Build | **PASS** | `./aive-sandbox.sh cargo build --release --offline -p wordcraft -p wordcraft-cli` (dependencies fetched earlier) |
+| (b) Name | **PENDING** | changed in source and icons, built; the window and About have not been seen on screen |
+| (c) No ArtCraft | **PASS** (source and files) | in app and library source the name remains only in the credit (`credits.rs`); every icon and logo file replaced. Not checked on screen; upstream docs and packaging scripts still mention it |
+| (d) Local only | **PASS** | `crates/engine/tests/aive_local_only.rs`; the only HTTP library in the tree is the patched ureq. Local sockets (Zotero, speech, agent control) are loopback in the source |
+| (e) Theme fonts | **PASS** | `aive/test_theme_fonts.py`: upstream 288 to 72 references, fork 288 to 288; the four research documents 576 to 576 (upstream 360) |
+| (f) Open and save | **FAIL** | five files: no part lost, but the editor rewrites parts from its own model (research files 11 of 17 parts differ; Internship report 10 of 11 and 3 added). Real losses in `styles.xml`: theme colours (1277 `themeColor` and 469 `themeFill` to 0) and revision ids. Do not treat a save from this editor as faithful |
+| (g) Patch record | **PASS** | PATCHES.md 001 to 005 |
