@@ -48,3 +48,6 @@ Fewer occurrences after saving, by element or attribute; not each one proven to 
 | P-c Read only | **PASS** | `show` takes `&WordApp`: the compiler forbids changing the document |
 | P-d Boundary | **PASS** | only strings and JSON cross; `POST /api/editor/check` |
 | P-e Real file | **PARTIAL** | the endpoint answered all 163 paragraphs of the Internship report copy in 0.24 s; not through the panel itself |
+
+### Editor actions, 2026-12-09
+TC6, EA1, EA2: **PENDING on screen.** "Run checks", "Export as IEEE" and "Suggest as tracked change" are built into the panel; their AIVE endpoints are tested there (8 tests) and "a copy never replaces a file" here. None has been clicked: the editor has not been opened on screen.

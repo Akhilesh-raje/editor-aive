@@ -117,7 +117,7 @@ pub fn remember(path: &Path, bytes: Vec<u8>) {
     OPENED.lock().unwrap_or_else(|e| e.into_inner()).get_or_insert_with(HashMap::new).insert(path.to_path_buf(), Arc::new(bytes));
 }
 
-fn recorded(path: &Path) -> Option<Arc<Vec<u8>>> {
+pub fn recorded(path: &Path) -> Option<Arc<Vec<u8>>> {
     OPENED.lock().unwrap_or_else(|e| e.into_inner()).as_ref()?.get(path).cloned()
 }
 
