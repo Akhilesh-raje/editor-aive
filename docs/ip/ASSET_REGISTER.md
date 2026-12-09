@@ -4,5 +4,5 @@ AIVE-made or openly licensed assets. Upstream assets stay recorded in ATTRIBUTIO
 
 | File | Source | Licence | Date | Made by |
 |------|--------|---------|------|---------|
-| aive/icon.svg | Made for AIVE (patch 005) | AIVE proprietary | 2026-12-09 | Not recorded; founder to confirm |
-| assets/app-icon/*, docs/brand/* (17 files) | Rendered from aive/icon.svg by aive/icons.py | AIVE proprietary | 2026-12-09 | Generated |
+| aive/icon.svg | Made for AIVE (patch 005) | AIVE proprietary, all rights reserved | 2026-12-09 | A Claude Code session at the founder's direction; owned by the founder |
+| assets/app-icon/*, docs/brand/* (17 files) | Rendered from aive/icon.svg by aive/icons.py | AIVE proprietary, all rights reserved | 2026-12-09 | Generated |

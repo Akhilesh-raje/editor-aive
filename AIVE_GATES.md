@@ -51,3 +51,15 @@ Fewer occurrences after saving, by element or attribute; not each one proven to 
 
 ### Editor actions, 2026-12-09
 TC6, EA1, EA2: **PENDING on screen.** "Run checks", "Export as IEEE" and "Suggest as tracked change" are built into the panel; their AIVE endpoints are tested there (8 tests) and "a copy never replaces a file" here. None has been clicked: the editor has not been opened on screen.
+
+## Redesign (committed 2026-12-10, before its code)
+| Gate | Pass mark |
+|---|---|
+| R-a Leftovers | app ID `app.aive.editor` (window class, .desktop file, icon names); settings move from `~/.config/wordcraft` to `~/.config/aive-editor` with a one-time migration that never deletes the old folder; no community link; the sample template is AIVE's own research paper; `grep -rniI "storyteller\|artcraft\|discord\|studio handbook"` over user-facing code and assets finds only the licence credit in About and NOTICE (gate (b) requires it) |
+| R-b Names | tabs Write / Add / Page / Sources / Revise / Research / View; Mailings, Developer, Draw (and others not on that list) hidden by default and still reachable through Customize Ribbon; "Editor" shown as AIVE Check, Dictate as Voice, Format Painter as Copy style, No Spacing as Compact; the style gallery shows each style's name in its own font; new documents use Source Serif 4; UI in Inter; both fonts in ASSET_REGISTER.md; a slimmer command bar (smaller icons, no group titles) |
+| R-c Layout | collapsible outline of the headings on the left (click jumps); AIVE panel on the right with tabs Check · Evidence · Suggestions · Versions |
+| R-d Real data | status pill Connected / Starting / Offline with the reason, and a working Start AIVE / Reconnect; Check: a card per paragraph with a word, a shape and a colour, click jumps; Evidence: library passages with source and page (page "unknown" when the source has none) for the selected paragraph; Suggestions: preview of the tracked change, Accept writes a tracked copy, Dismiss; Versions: the backups in `~/.aive/editor-backups` for this document. No score or percentage that AIVE does not compute |
+| R-e Wording | Save reads "Save (keeps everything you didn't change)"; each export format is named with the list of what it cannot keep; the status bar shows save state and AIVE state |
+| R-f Tokens | one token set, light and dark separately, one accent, 8 px grid, rounded panels, visible focus ring; every text/background pair ≥ 4.5:1 and every control boundary ≥ 3:1 checked by a script; written to docs/design/TOKENS.md |
+| R-g Assets | every user-visible inherited icon and sample text replaced by AIVE-made or CC0/OFL assets, each in ASSET_REGISTER.md; internal test fixtures may stay |
+| R-h Checks | the test suites of the changed crates pass; Safe save S-b re-run passes; every new control reachable by keyboard; screenshots of the start screen, the editor, the panel in each state, light and dark, in docs/design/editor/; a DECISIONS.md row per screen |
