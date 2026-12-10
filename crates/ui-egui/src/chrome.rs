@@ -566,6 +566,10 @@ impl WordApp {
         self.session.view.read_zoom.to_bits().hash(&mut h);
         self.session.view.zoom.to_bits().hash(&mut h);
         self.session.view.dark_mode.hash(&mut h);
+        // AIVE: the save state and AIVE's state are status bar items too.
+        (self.session.path.is_some(), self.session.dirty, self.document_unsaved()).hash(&mut h);
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::aive_panel::status_text().hash(&mut h);
         self.session.view.marks.hash(&mut h);
         self.session.view.field_codes.hash(&mut h);
         self.session.view.show_markup.hash(&mut h);

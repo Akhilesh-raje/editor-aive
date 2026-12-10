@@ -69,3 +69,15 @@ TC6, EA1, EA2: **PENDING on screen.** "Run checks", "Export as IEEE" and "Sugges
 |---|---|
 | REL-a Packaging | before any installer ships, `packaging/` contains no upstream names (storyteller, ArtCraft, Discord, WordCraft except the credit) |
 | REL-b Licence | the licence named in the package metadata is decided by the founder |
+
+### Redesign results (2026-12-10)
+| Gate | Result | Evidence |
+|---|---|---|
+| R-a Leftovers | **PASS** | app ID, window class, .desktop and icon names are `app.aive.editor`; settings copied once to `aive-editor` (old folder kept, test `old_settings_are_copied_once_and_kept`); no community link; research-paper sample. Grep of crates/apps/assets: storyteller/artcraft/discord/studio-handbook remain only in the About credit (allowed), comments, an install-path lookup and tests. `packaging/` still has 15 upstream mentions: release gate REL-a |
+| R-b Names | **PASS** | tabs Write / Add / Page / Sources / Revise / Research / View; Draw, Design, Mailings, Developer, Citations, Help hidden (Customize Ribbon); AIVE Check, Voice, Copy style, Compact; style tiles drawn in their own style; Source Serif 4 / Inter. The bar is slimmer (smaller icons, no group titles, 2 pt underline) but still two rows of small buttons beside the large ones, not one row |
+| R-c Layout | **PASS** | outline (Navigation pane) open by default on the left; AIVE panel on the right with Check · Evidence · Suggestions · Versions |
+| R-d Real data | **PASS** | screenshots from a made-up project in a throwaway database: Offline with the reason, Starting, Connected; Check cards (word + shape + colour); Evidence with source and page; Suggestions preview, Accept wrote `…-suggestion-1.docx` with a tracked change; Versions from real Safe save backups. No scores or percentages |
+| R-e Wording | **PASS** with decision 11 | Save command named "Save (keeps everything you didn't change)" (the File side menu row reads "Save"); File › Export names what each format cannot keep (.docx measured, others stated or "not measured yet"); status bar: Not saved yet / Unsaved changes / Saving… / Saved and AIVE: state |
+| R-f Tokens | **PASS** | `crates/ui-egui/aive/theme.json`, `docs/design/TOKENS.md`; `aive/tokens.py`: 70 pairs pass (text ≥ 4.5:1, controls ≥ 3:1) |
+| R-g Assets | **PASS** after decision 6 | default-tab icons are Lucide 1.89.0 (ISC/MIT, 154 files registered) or AIVE's 6 own; inherited icons remain on hidden tabs and in menus not on the default tabs |
+| R-h Checks | **PARTIAL** | fmt, clippy (`--no-deps`), xtask assets and layers pass; ui-egui: no failure outside the sandbox baseline; engine: 27 failures from patch 007 (decision 10); Safe save engine test passes with `AIVE_BACKUPS`; S-b re-run by tests only (the 7-file end-to-end run was not repeated: the save path did not change); keyboard: panel tabs, cards and buttons are focusable egui widgets with a focus ring, not tested by a screen reader; screenshots in `docs/design/editor/` |

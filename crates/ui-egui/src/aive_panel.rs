@@ -367,8 +367,8 @@ fn refresh(app: &WordApp, ctx: &egui::Context) {
             && state.document == document
         {
             state.waiting = false;
-            if answer.is_ok() {
-                state.starting = None;
+            if answer.is_ok() && state.starting.take().is_some() {
+                state.message.clear(); // "Starting AIVE…" is over once it answers
             }
             state.answer = Some(answer);
         }
@@ -843,7 +843,13 @@ pub(crate) fn show(app: &WordApp, ui: &mut Ui) -> Option<usize> {
     if lock().as_ref().is_some_and(|s| s.hidden) {
         return None;
     }
-    egui::Panel::right("aive-panel").resizable(true).default_size(260.0).show(ui, |ui| {
+    // The panel takes its look from the theme tokens, not egui's default visuals (which stay dark in the light theme).
+    let tokens = Env::of(ui).tokens.color;
+    let (fill, ink) = (rgba_color(tokens.surface.panel), rgba_color(tokens.text.normal));
+    let frame = egui::Frame::new().fill(fill).inner_margin(8).stroke(Stroke::new(1.0, rgba_color(tokens.line.border)));
+    egui::Panel::right("aive-panel").resizable(true).default_size(260.0).frame(frame).show(ui, |ui| {
+        ui.style_mut().visuals = if fill.intensity() < 0.5 { egui::Visuals::dark() } else { egui::Visuals::light() };
+        ui.visuals_mut().override_text_color = Some(ink);
         let mut guard = lock();
         let Some(state) = guard.as_mut() else { return };
         ui.add_space(8.0);

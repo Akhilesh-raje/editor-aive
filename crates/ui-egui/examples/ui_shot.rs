@@ -83,6 +83,8 @@ fn main() {
         eprintln!("installing the UI runtime failed: {error:?}");
         std::process::exit(1);
     }
+    // Debug builds paint an overlay on an ID clash (with an emoji the offscreen fonts lack); design shots leave it out.
+    harness.ctx.options_mut(|o| o.warn_on_id_clash = false);
     READY.store(true, std::sync::atomic::Ordering::Relaxed);
     step_n(&mut harness, 6);
     for l in lines {

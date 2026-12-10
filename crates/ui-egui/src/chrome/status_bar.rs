@@ -109,8 +109,10 @@ fn readouts(app: &mut WordApp, ui: &mut Ui) -> egui::Rect {
     // AIVE: the save state and AIVE's state; the second opens the AIVE panel.
     let saved = if app.session.path.is_none() {
         tl!("Not saved yet")
-    } else if app.document_unsaved() {
+    } else if app.session.dirty {
         tl!("Unsaved changes")
+    } else if app.document_unsaved() {
+        tl!("Saving…") // written, not yet confirmed
     } else {
         tl!("Saved")
     };
