@@ -7,8 +7,8 @@ use std::sync::Arc;
 use egui::{Align2, Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Rect, Stroke, Visuals};
 
 /// WordCraft's app colour (and its darker ink for text on light backgrounds).
-pub const APP_COLOR: Color32 = Color32::from_rgb(0x3B, 0x5B, 0xDB);
-pub const APP_INK: Color32 = Color32::from_rgb(0x2B, 0x47, 0xB5);
+pub const APP_COLOR: Color32 = Color32::from_rgb(0x1F, 0x5F, 0x8B); // AIVE accent (aive/theme.json)
+pub const APP_INK: Color32 = Color32::from_rgb(0x1F, 0x5F, 0x8B);
 
 /// The interface theme setting (File › Options › General, View › Interface Theme): a fixed light or
 /// dark palette, or `System`, which follows the OS light/dark appearance live (#115). Dark page
@@ -346,20 +346,20 @@ impl Tokens {
     pub fn light() -> Self {
         Tokens {
             dark: false,
-            title_bar: Color32::from_rgb(0xF0, 0xF0, 0xF0),
-            ribbon: Color32::from_rgb(0xF9, 0xF9, 0xF9),
-            tab_strip: Color32::from_rgb(0xF0, 0xF0, 0xF0),
-            canvas: Color32::from_rgb(0xE6, 0xE6, 0xE6),
-            panel: Color32::from_rgb(0xFA, 0xFA, 0xFA),
-            border: Color32::from_rgb(0xE1, 0xE1, 0xE1),
+            title_bar: Color32::from_rgb(0xF6, 0xF5, 0xF1),
+            ribbon: Color32::from_rgb(0xF6, 0xF5, 0xF1),
+            tab_strip: Color32::from_rgb(0xF6, 0xF5, 0xF1),
+            canvas: Color32::from_rgb(0xE9, 0xE7, 0xE1),
+            panel: Color32::from_rgb(0xFF, 0xFF, 0xFF),
+            border: Color32::from_rgb(0xD6, 0xD3, 0xCC),
             border_strong: Color32::from_rgb(0xC8, 0xC8, 0xC8),
-            text: Color32::from_rgb(0x24, 0x24, 0x24),
-            text_dim: Color32::from_rgb(0x61, 0x61, 0x61),
+            text: Color32::from_rgb(0x1C, 0x1D, 0x1F),
+            text_dim: Color32::from_rgb(0x47, 0x4A, 0x50),
             text_disabled: Color32::from_rgb(0xA8, 0xA8, 0xA8),
             icon: Color32::from_rgb(0x42, 0x42, 0x42),
-            hover: Color32::from_rgb(0xE6, 0xE6, 0xE6),
-            pressed: Color32::from_rgb(0xD6, 0xD6, 0xD6),
-            checked: Color32::from_rgb(0xDD, 0xE3, 0xF8),
+            hover: Color32::from_rgb(0xEB, 0xE8, 0xE1),
+            pressed: Color32::from_rgb(0xDE, 0xDA, 0xD2),
+            checked: Color32::from_rgb(0xDC, 0xE7, 0xEF),
             accent: APP_COLOR,
             nav: APP_COLOR,
             accent_text: APP_INK,
@@ -370,8 +370,8 @@ impl Tokens {
             ruler: Color32::from_rgb(0xFF, 0xFF, 0xFF),
             ruler_margin: Color32::from_rgb(0xD4, 0xD4, 0xD4),
             ruler_tick: Color32::from_rgb(0x70, 0x70, 0x70),
-            status_bar: Color32::from_rgb(0xF0, 0xF0, 0xF0),
-            selection: Color32::from_rgba_unmultiplied(0x3B, 0x5B, 0xDB, 0x48),
+            status_bar: Color32::from_rgb(0xF6, 0xF5, 0xF1),
+            selection: Color32::from_rgba_unmultiplied(0x1F, 0x5F, 0x8B, 0x40),
             find_highlight: Color32::from_rgba_unmultiplied(0xFF, 0xE0, 0x3D, 0x90),
             page_shadow: Color32::from_rgba_unmultiplied(0, 0, 0, 0x22),
             handle: Color32::WHITE,
@@ -411,25 +411,25 @@ impl Tokens {
     pub fn dark() -> Self {
         Tokens {
             dark: true,
-            title_bar: Color32::from_rgb(0x1F, 0x1F, 0x1F),
-            ribbon: Color32::from_rgb(0x29, 0x29, 0x29),
-            tab_strip: Color32::from_rgb(0x1F, 0x1F, 0x1F),
-            canvas: Color32::from_rgb(0x14, 0x14, 0x14),
-            panel: Color32::from_rgb(0x26, 0x26, 0x26),
-            border: Color32::from_rgb(0x3A, 0x3A, 0x3A),
+            title_bar: Color32::from_rgb(0x1B, 0x1E, 0x21),
+            ribbon: Color32::from_rgb(0x1B, 0x1E, 0x21),
+            tab_strip: Color32::from_rgb(0x1B, 0x1E, 0x21),
+            canvas: Color32::from_rgb(0x12, 0x14, 0x16),
+            panel: Color32::from_rgb(0x20, 0x23, 0x27),
+            border: Color32::from_rgb(0x3A, 0x3E, 0x44),
             border_strong: Color32::from_rgb(0x55, 0x55, 0x55),
-            text: Color32::from_rgb(0xEE, 0xEE, 0xEE),
-            text_dim: Color32::from_rgb(0xC8, 0xC8, 0xC8),
+            text: Color32::from_rgb(0xEC, 0xED, 0xED),
+            text_dim: Color32::from_rgb(0xC6, 0xC9, 0xCD),
             text_disabled: Color32::from_rgb(0x6A, 0x6A, 0x6A),
             icon: Color32::from_rgb(0xDD, 0xDD, 0xDD),
             hover: Color32::from_rgb(0x3D, 0x3D, 0x3D),
             pressed: Color32::from_rgb(0x4A, 0x4A, 0x4A),
-            checked: Color32::from_rgb(0x2E, 0x3A, 0x66),
-            accent: Color32::from_rgb(0x7A, 0x93, 0xF0),
-            nav: Color32::from_rgb(0x27, 0x31, 0x5C),
-            accent_text: Color32::from_rgb(0x9C, 0xB0, 0xF5),
+            checked: Color32::from_rgb(0x1E, 0x3A, 0x50),
+            accent: Color32::from_rgb(0x8C, 0xC0, 0xE6),
+            nav: Color32::from_rgb(0x17, 0x34, 0x4A),
+            accent_text: Color32::from_rgb(0x8C, 0xC0, 0xE6),
             // Dark text on the light dark-theme accent: white on #7a93f0 is only 2.9:1 (#655).
-            on_accent: Color32::from_rgb(0x11, 0x16, 0x2E),
+            on_accent: Color32::from_rgb(0x0D, 0x1B, 0x26),
             input: Color32::from_rgb(0x1E, 0x1E, 0x1E),
             input_border: Color32::from_rgb(0x7A, 0x7A, 0x7A),
             group_label: Color32::from_rgb(0xA0, 0xA0, 0xA0),
@@ -437,7 +437,7 @@ impl Tokens {
             ruler: Color32::from_rgb(0x45, 0x45, 0x45),
             ruler_margin: Color32::from_rgb(0x2E, 0x2E, 0x2E),
             ruler_tick: Color32::from_rgb(0xB4, 0xB4, 0xB4),
-            status_bar: Color32::from_rgb(0x1F, 0x1F, 0x1F),
+            status_bar: Color32::from_rgb(0x1B, 0x1E, 0x21),
             selection: Color32::from_rgba_unmultiplied(0x7A, 0x93, 0xF0, 0x55),
             find_highlight: Color32::from_rgba_unmultiplied(0xC8, 0xA8, 0x00, 0x70),
             page_shadow: Color32::from_rgba_unmultiplied(0, 0, 0, 0x60),
@@ -679,8 +679,8 @@ pub fn apply(ctx: &egui::Context, appearance: Appearance) {
     ctx.set_visuals_of(egui::Theme::Light, visuals(&Tokens::light()));
     ctx.set_visuals_of(egui::Theme::Dark, visuals(&Tokens::dark()));
     ctx.all_styles_mut(|s| {
-        s.spacing.item_spacing = egui::vec2(6.0, 4.0);
-        s.spacing.button_padding = egui::vec2(8.0, 3.0);
+        s.spacing.item_spacing = egui::vec2(8.0, 4.0); // AIVE: the 8 px grid (TOKENS.md)
+        s.spacing.button_padding = egui::vec2(8.0, 4.0);
         s.spacing.interact_size = egui::vec2(24.0, 22.0);
         s.spacing.menu_margin = egui::Margin::same(6);
         s.text_styles.insert(egui::TextStyle::Body, regular(12.5));

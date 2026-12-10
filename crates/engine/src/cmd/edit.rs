@@ -177,7 +177,7 @@ pub fn specs() -> Vec<CommandSpec> {
         })
         .key("Shift+F5 / Mod+Alt+Z")
         .pure(),
-        CommandSpec::new("edit.formatPainter", "Format Painter", "Home › Clipboard", painter).params(r#"{"sticky"?: bool}"#).pure(),
+        CommandSpec::new("edit.formatPainter", "Copy style", "Home › Clipboard", painter).params(r#"{"sticky"?: bool}"#).pure(),
         CommandSpec::new("edit.copyFormat", "Copy Formatting", "Home › Clipboard", |s, _| {
             // One format buffer, as in Word: Copy Formatting replaces an armed Format Painter.
             s.painter = None;

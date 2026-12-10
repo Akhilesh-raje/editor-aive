@@ -170,8 +170,8 @@ fn format_painter_button(ui: &mut Ui, app: &mut WordApp) {
     let armed = app.session.painter.is_some();
     let mut button = Button::command(CommandRef::with_params("edit.formatPainter", json!({})))
         .icon(IconId::new("painter"))
-        .label(tl!("Format").to_string())
-        .tooltip(tl!("Format Painter").to_string())
+        .label(tl!("Copy style").to_string())
+        .tooltip(tl!("Copy style: click, then select the text to give it this style").to_string())
         .selected(sticky);
     if armed && !sticky {
         button = button.variant(Variant::look(Emphasis::Outline, Tone::Accent));
@@ -624,14 +624,14 @@ pub(super) fn home(row: &mut RibbonRow<'_>, app: &mut WordApp) {
     row.group(ribbon_group("voice", "Voice", "dictate", None), |ui| {
         Button::command(CommandRef::new("tools.dictate"))
             .icon(IconId::new("dictate"))
-            .label(tl!("Dictate").to_string())
+            .label(tl!("Voice").to_string())
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });
-    row.group(ribbon_group("editor", "Editor", "editor", None), |ui| {
-        Button::command(CommandRef::new("review.spelling"))
+    row.group(ribbon_group("editor", "AIVE", "editor", None), |ui| {
+        Button::command(CommandRef::with_params("ui.aive", json!({"tab": "check"})))
             .icon(crate::icons::spec("editor"))
-            .label(tl!("Editor").to_string())
+            .label(tl!("AIVE Check").to_string())
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });

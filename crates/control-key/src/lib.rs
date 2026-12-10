@@ -15,8 +15,8 @@ pub fn use_settings_dir(dir: PathBuf) -> Result<(), String> {
 }
 
 /// The app's settings folder (preferences, logs, token files): macOS
-/// `~/Library/Application Support/WordCraft`, Windows `%APPDATA%\WordCraft`, otherwise
-/// `$XDG_CONFIG_HOME/wordcraft` or `~/.config/wordcraft`.
+/// `~/Library/Application Support/AIVE Editor`, Windows `%APPDATA%\AIVE Editor`, otherwise
+/// `$XDG_CONFIG_HOME/aive-editor` or `~/.config/aive-editor`.
 /// A folder chosen by the app through [`use_settings_dir`] wins: it is a launch decision, not
 /// an environment variable a child or a wrapper might have inherited. `WORDCRAFT_PROFILE_DIR`
 /// overrides the entire folder for isolated runs otherwise.
@@ -40,14 +40,53 @@ fn platform_settings_dir() -> Option<PathBuf> {
     platform_settings_dir_for(|k| std::env::var_os(k))
 }
 
-fn platform_settings_dir_for(mut env: impl FnMut(&str) -> Option<std::ffi::OsString>) -> Option<PathBuf> {
+fn platform_settings_dir_for(env: impl FnMut(&str) -> Option<std::ffi::OsString>) -> Option<PathBuf> {
+    platform_dir_named(env, ["AIVE Editor", "aive-editor"])
+}
+
+/// AIVE: the platform folder under `names` ([macOS and Windows, other]).
+fn platform_dir_named(mut env: impl FnMut(&str) -> Option<std::ffi::OsString>, names: [&str; 2]) -> Option<PathBuf> {
     if cfg!(target_os = "macos") {
-        env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support/WordCraft"))
+        env("HOME").map(|h| PathBuf::from(h).join("Library/Application Support").join(names[0]))
     } else if cfg!(windows) {
-        env("APPDATA").map(|a| PathBuf::from(a).join("WordCraft"))
+        env("APPDATA").map(|a| PathBuf::from(a).join(names[0]))
     } else {
-        env("XDG_CONFIG_HOME").map(PathBuf::from).or_else(|| env("HOME").map(|h| PathBuf::from(h).join(".config"))).map(|c| c.join("wordcraft"))
+        env("XDG_CONFIG_HOME").map(PathBuf::from).or_else(|| env("HOME").map(|h| PathBuf::from(h).join(".config"))).map(|c| c.join(names[1]))
     }
+}
+
+/// AIVE: copies the settings folder WordCraft used into AIVE Editor's, once, when AIVE Editor has none yet. The old
+/// folder is never changed or deleted. Returns the folder copied from.
+pub fn migrate_old_settings() -> std::io::Result<Option<PathBuf>> {
+    let env = |k: &str| std::env::var_os(k);
+    let (Some(new), Some(old)) = (platform_settings_dir_for(env), platform_dir_named(env, ["WordCraft", "wordcraft"])) else { return Ok(None) };
+    migrate_between(&old, &new)
+}
+
+fn migrate_between(old: &Path, new: &Path) -> std::io::Result<Option<PathBuf>> {
+    if new.exists() || !old.is_dir() {
+        return Ok(None);
+    }
+    // Copied beside the new folder first, then renamed into place: a stopped copy leaves no half folder behind.
+    let partial = new.with_extension("migrating");
+    let _ = std::fs::remove_dir_all(&partial);
+    copy_tree(old, &partial)?;
+    std::fs::rename(&partial, new)?;
+    Ok(Some(old.to_path_buf()))
+}
+
+fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let kind = entry.file_type()?;
+        if kind.is_dir() {
+            copy_tree(&entry.path(), &to.join(entry.file_name()))?;
+        } else if kind.is_file() {
+            std::fs::copy(entry.path(), to.join(entry.file_name()))?;
+        }
+    }
+    Ok(())
 }
 
 /// The `instance-id=` value of a `/.flatpak-info` file, only when it is `[A-Za-z0-9_-]+` (it
@@ -78,6 +117,22 @@ fn key_path_for(settings: &Path, instance: Option<&str>, port: u16) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn old_settings_are_copied_once_and_kept() {
+        let base = std::env::temp_dir().join(format!("aive-migrate-{}", std::process::id()));
+        let (old, new) = (base.join("wordcraft"), base.join("aive-editor"));
+        std::fs::create_dir_all(old.join("Templates")).unwrap();
+        std::fs::write(old.join("settings.json"), "{}").unwrap();
+        std::fs::write(old.join("Templates/a.dotx"), "t").unwrap();
+        assert_eq!(migrate_between(&old, &new).unwrap(), Some(old.clone()));
+        assert_eq!(std::fs::read_to_string(new.join("Templates/a.dotx")).unwrap(), "t");
+        assert!(old.join("settings.json").exists());
+        std::fs::write(new.join("settings.json"), "changed").unwrap();
+        assert_eq!(migrate_between(&old, &new).unwrap(), None);
+        assert_eq!(std::fs::read_to_string(new.join("settings.json")).unwrap(), "changed");
+        let _ = std::fs::remove_dir_all(base);
+    }
     use std::path::Path;
 
     #[test]
@@ -90,7 +145,7 @@ mod tests {
         assert_eq!(parse_instance_id("instance-id=a b\n"), None);
         assert_eq!(parse_instance_id("instance-id=..\n"), None);
         assert_eq!(parse_instance_id("instance-id=\n"), None);
-        assert_eq!(parse_instance_id("app=ai.storyteller.wordcraft\n"), None);
+        assert_eq!(parse_instance_id("app=app.aive.editor\n"), None);
     }
 
     #[test]
@@ -124,7 +179,7 @@ mod tests {
         })
         .expect("settings_dir should return Some when platform env var is set");
         let default_name = default_dir.file_name().and_then(|n| n.to_str()).unwrap_or("");
-        assert!(default_name == "wordcraft" || default_name == "WordCraft", "{}", default_dir.display());
+        assert!(default_name == "aive-editor" || default_name == "AIVE Editor", "{}", default_dir.display());
         assert_eq!(settings_dir_with(None, |_| None), None);
 
         let override_dir = settings_dir_with(None, |key| (key == "WORDCRAFT_PROFILE_DIR").then(|| "/tmp/profile".into()));

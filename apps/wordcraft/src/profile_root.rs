@@ -15,8 +15,8 @@ use craft_nightly::AppProfileSpec;
 
 pub const APP_ID: &str = "wordcraft";
 pub const DISPLAY_NAME: &str = "AIVE Editor";
-pub const STABLE_PACKAGE_ID: &str = "ai.storyteller.wordcraft";
-pub const NIGHTLY_PACKAGE_ID: &str = "ai.storyteller.wordcraft.nightly";
+pub const STABLE_PACKAGE_ID: &str = "app.aive.editor";
+pub const NIGHTLY_PACKAGE_ID: &str = "app.aive.editor.nightly";
 pub const STABLE_DIR_NAMES: &[&str] = &["wordcraft", "WordCraft", "craft-fonts", "Craft Fonts"];
 pub const FORBIDDEN_ENV_VARS: &[&str] = &["WORDCRAFT_PROFILE_DIR"];
 pub const FOLDER_ONLY_ENTRIES: &[&str] = &["recovery", "logs", "fonts", "Templates", "FontStore"];
@@ -73,7 +73,7 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
         // Native packages' locations and the stable Flatpak's per-app data folder.
         roots.extend(["/usr/bin/wordcraft", "/usr/local/bin/wordcraft", "/opt/wordcraft"].map(PathBuf::from));
         if let Some(home) = non_empty_abs(&env, "HOME") {
-            roots.push(home.join(".var/app/ai.storyteller.wordcraft"));
+            roots.push(home.join(".var/app/app.aive.editor"));
         }
     }
     #[cfg(target_os = "macos")]
@@ -81,8 +81,8 @@ fn extra_forbidden_roots_with(env: impl Fn(&str) -> Option<OsString>) -> Vec<Pat
         roots.push(PathBuf::from("/Applications/WordCraft.app"));
         if let Some(home) = non_empty_abs(&env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/ai.storyteller.wordcraft.plist"));
-            roots.push(library.join("Saved Application State/ai.storyteller.wordcraft.savedState"));
+            roots.push(library.join("Preferences/app.aive.editor.plist"));
+            roots.push(library.join("Saved Application State/app.aive.editor.savedState"));
             roots.push(home.join("Applications/WordCraft.app"));
         }
     }
@@ -152,7 +152,7 @@ mod tests {
         assert!(roots.contains(&PathBuf::from("/usr/bin/wordcraft")));
         assert!(roots.contains(&PathBuf::from("/usr/local/bin/wordcraft")));
         assert!(roots.contains(&PathBuf::from("/opt/wordcraft")));
-        assert!(roots.contains(&PathBuf::from("/home/tester/.var/app/ai.storyteller.wordcraft")));
+        assert!(roots.contains(&PathBuf::from("/home/tester/.var/app/app.aive.editor")));
     }
 
     #[cfg(target_os = "macos")]
@@ -162,8 +162,8 @@ mod tests {
         let roots = extra_forbidden_roots_with(|k| env.get(k).cloned());
         assert!(roots.contains(&PathBuf::from("/Applications/WordCraft.app")));
         assert!(roots.contains(&PathBuf::from("/Users/tester/Applications/WordCraft.app")));
-        assert!(roots.contains(&PathBuf::from("/Users/tester/Library/Preferences/ai.storyteller.wordcraft.plist")));
-        assert!(roots.contains(&PathBuf::from("/Users/tester/Library/Saved Application State/ai.storyteller.wordcraft.savedState")));
+        assert!(roots.contains(&PathBuf::from("/Users/tester/Library/Preferences/app.aive.editor.plist")));
+        assert!(roots.contains(&PathBuf::from("/Users/tester/Library/Saved Application State/app.aive.editor.savedState")));
     }
 
     #[cfg(target_os = "windows")]

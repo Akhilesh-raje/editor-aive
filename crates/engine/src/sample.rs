@@ -26,40 +26,40 @@ fn italic() -> CharProps {
     CharProps { italic: Some(true), ..Default::default() }
 }
 
-/// The showcase document: a short studio handbook with headings, lists, a table, a quote,
-/// a footer with page numbers.
+/// AIVE's research-paper template (our own text): title, authors, abstract, sections with a list, a table, a quote,
+/// numbered steps, references, a header and a footer with page numbers. `--sample` opens it.
 pub fn sample_document() -> Document {
     let mut d = Document::new();
-    d.core.title = "The Open Studio Handbook".into();
+    d.core.title = "Title of Your Research Paper".into();
     d.core.creator = "AIVE Editor".into();
     let mut b: Vec<Block> = Vec::new();
-    b.push(Block::Para(styled("The Open Studio Handbook", "Title")));
-    b.push(Block::Para(styled("How a small community of makers shares space, tools and time", "Subtitle")));
-    let mut intro = para("Every Thursday evening the old print shop on Alder Street fills with people who make things. ");
-    add(&mut intro, "Painters", bold());
-    add(&mut intro, " set up by the north windows, ", CharProps::default());
-    add(&mut intro, "letterpress", italic());
+    b.push(Block::Para(styled("Title of Your Research Paper", "Title")));
+    b.push(Block::Para(styled("First Author and Second Author · Department, Institution · email@example.org", "Subtitle")));
+    let mut intro = para("Abstract. ");
+    add(&mut intro, "State the problem", bold());
+    add(&mut intro, " in one sentence, then say what you did and what you found. ", CharProps::default());
+    add(&mut intro, "Keep claims as strong as your evidence", italic());
     add(
         &mut intro,
-        " regulars claim the back room, and somebody always brings bread. This handbook collects what we have learned about running a shared studio: the routines that keep it pleasant, the tools we pool, and the small agreements that let thirty strangers become a crew.",
+        ", and no stronger: write \"suggests\" when a single study supports a result, and give the number when you have one. End with what the result changes for the reader. Most abstracts run between 150 and 250 words.",
         CharProps::default(),
     );
     b.push(Block::Para(intro));
-    b.push(Block::Para(styled("Why share a studio?", "Heading1")));
-    b.push(Block::Para(para("Rent is the obvious reason, but it is not the best one. A shared room puts your work next to work you would never have seen otherwise. A ceramicist explains glaze chemistry to a comic artist; a photographer borrows a weaver's loom for a still life. The cross-talk is the point.")));
-    let mut quote = styled("A studio is a place where unfinished things are welcome.", "Quote");
+    b.push(Block::Para(styled("1. Introduction", "Heading1")));
+    b.push(Block::Para(para("Open with the question your field has not answered yet and why it matters. Summarise what earlier studies found, cite each one where you use it, and finish the section with the aim of this paper in one or two sentences.")));
+    let mut quote = styled("A claim is only as strong as the passage that supports it.", "Quote");
     quote.props.space_before = Some(12.0);
     b.push(Block::Para(quote));
-    b.push(Block::Para(styled("What we agree on", "Heading2")));
+    b.push(Block::Para(styled("1.1 Contributions", "Heading2")));
     let mut num = (*d.numbering).clone();
     let bullets = num.add_list(ListKind::Bullet);
     let steps = num.add_list(ListKind::Numbered);
     d.numbering = Arc::new(num);
     for (lead, rest) in [
-        ("Clean as you go. ", "Leave a table the way you would like to find it."),
-        ("Label what is yours. ", "Unlabelled supplies on the commons shelf are fair game."),
-        ("Ask before you borrow. ", "Even from the shelf, a quick note helps everyone keep track."),
-        ("Quiet hours ", "run from 9 to 11 on weekday mornings."),
+        ("A question. ", "Name the gap this paper addresses."),
+        ("A method. ", "Say how you studied it, in one line."),
+        ("A result. ", "Give the main finding with its number."),
+        ("A limit. ", "Say where the result may not hold."),
     ] {
         let mut p = Paragraph::new().styled("ListParagraph");
         add(&mut p, lead, bold());
@@ -67,14 +67,14 @@ pub fn sample_document() -> Document {
         p.props.numbering = Some(NumRef { num: bullets, level: 0 });
         b.push(Block::Para(p));
     }
-    b.push(Block::Para(styled("Shared equipment", "Heading2")));
-    b.push(Block::Para(para("The table below lists what the membership owns together and who keeps each item in working order.")));
+    b.push(Block::Para(styled("2. Results", "Heading2")));
+    b.push(Block::Para(para("Table 1 shows one row per condition. Replace these placeholder values with your own measurements.")));
     let rows = [
-        ["Equipment", "Location", "Steward", "Booking"],
-        ["Etching press", "Back room", "Mara O.", "Sign-up sheet"],
-        ["Kiln (cone 10)", "Yard shed", "Theo P.", "48 h notice"],
-        ["Large-format printer", "Office", "Ines R.", "Calendar"],
-        ["Light table", "North windows", "Anyone", "First come"],
+        ["Condition", "Participants", "Mean score", "Notes"],
+        ["Control", "n = 40", "0.00", "Placeholder"],
+        ["Treatment A", "n = 40", "0.00", "Placeholder"],
+        ["Treatment B", "n = 40", "0.00", "Placeholder"],
+        ["All", "n = 120", "0.00", "Placeholder"],
     ];
     let mut t = Table::new(rows.len(), 4, 468.0);
     t.props.style = Some("GridTable4AccentBlue".into());
@@ -89,33 +89,33 @@ pub fn sample_document() -> Document {
         r.props.header = true;
     }
     b.push(Block::Table(t));
-    b.push(Block::Para(styled("Opening the studio", "Heading2")));
+    b.push(Block::Para(styled("3. Method", "Heading2")));
     for s in [
-        "Switch on the main breaker by the door.",
-        "Open both skylights unless it is raining.",
-        "Start the kettle. This step is not optional.",
-        "Check the booking sheet for the kiln and press.",
+        "Describe who took part and how they were recruited.",
+        "Describe the materials and the procedure in order.",
+        "Name the analysis and the software you used.",
+        "Report anything you excluded, and why.",
     ] {
         let mut p = para(s).styled("ListParagraph");
         p.props.numbering = Some(NumRef { num: steps, level: 0 });
         b.push(Block::Para(p));
     }
-    b.push(Block::Para(styled("Membership", "Heading1")));
-    let mut m = para("Membership is ");
-    add(&mut m, "pay what you can", CharProps { bold: Some(true), color: Some(TextColor::Rgb(Rgb(0x15, 0x60, 0x82))), ..Default::default() });
+    b.push(Block::Para(styled("Discussion", "Heading1")));
+    let mut m = para("Interpret the results ");
+    add(&mut m, "against your question", CharProps { bold: Some(true), color: Some(TextColor::Rgb(Rgb(0x15, 0x60, 0x82))), ..Default::default() });
     add(
         &mut m,
-        ", reviewed every season. New members shadow a regular for their first two visits, and everyone takes one cleaning shift a month. If you have never made anything before, you are exactly who we hoped would show up.",
+        ", not beyond it. Compare them with the studies you cited, say what remains uncertain, and suggest the next study that would settle it. AIVE Check marks sentences whose claims became stronger than when you opened the file.",
         CharProps::default(),
     );
     b.push(Block::Para(m));
-    let mut h = para("Questions go to the front desk, or to the notice board by the sink. ");
+    let mut h = para("References follow your style guide. ");
     add(
         &mut h,
-        "Visit the community board",
+        "Open the AIVE library",
         CharProps { style: Some("Hyperlink".into()), link: Some("http://127.0.0.1:8000/app/".into()), ..Default::default() },
     );
-    add(&mut h, " for events.", CharProps::default());
+    add(&mut h, " to check each source.", CharProps::default());
     b.push(Block::Para(h));
     d.body = b.into_iter().map(std::sync::Arc::new).collect();
     // Footer: centred page number.
@@ -128,7 +128,7 @@ pub fn sample_document() -> Document {
     );
     let fid = d.add_part(PartKind::Footer, vec![para_block(f)]);
     d.last_section.footers.default = Some(fid);
-    let mut hd = styled("The Open Studio Handbook\t\tSpring edition", "Header");
+    let mut hd = styled("Title of Your Research Paper\t\tDraft", "Header");
     hd.props.borders = Some(Borders {
         bottom: Some(Border { style: BorderStyle::Single, width: 0.5, color: Some(Rgb(0xBF, 0xBF, 0xBF)), space: 4.0 }),
         ..Default::default()
@@ -142,23 +142,20 @@ pub fn sample_document() -> Document {
 pub fn letter() -> Document {
     let mut d = Document::new();
     let lines: Vec<Paragraph> = vec![
-        styled("Your Name", "Title"),
-        para("123 Your Street · City, ST 00000 · you@example.com"),
+        styled("Your Full Name", "Title"),
+        para("Department · Institution · Street, City · name@example.org"),
         para(""),
         para(&crate::cmd::insert::format_date("MMMM d, yyyy")),
         para(""),
-        para("Recipient Name"),
-        para("Title, Company"),
-        para("Street Address"),
+        para("Name of the person you write to"),
+        para("Their role and institution"),
+        para("Their address"),
         para(""),
-        para("Dear Recipient,"),
-        para(
-            "Start with a sentence that says why you are writing. Keep paragraphs short and specific, and close with what you would like to happen next.",
-        ),
-        para("Thank you for your time."),
-        para("Sincerely,"),
+        para("Dear (name),"),
+        para("Say in the first sentence why you are writing. Give one fact per paragraph, and end by asking for the one thing you need."),
+        para("With thanks,"),
         para(""),
-        para("Your Name"),
+        para("Your Full Name"),
     ];
     d.body = lines.into_iter().map(para_block).collect();
     d
@@ -168,11 +165,11 @@ pub fn letter() -> Document {
 pub fn resume() -> Document {
     let mut d = Document::new();
     let mut b: Vec<Block> =
-        vec![Block::Para(styled("Alex Rivera", "Title")), Block::Para(para("Illustrator · alex@example.com · portfolio.example.com"))];
+        vec![Block::Para(styled("Your Full Name", "Title")), Block::Para(para("Research role · name@example.org · profile link"))];
     for (head, items) in [
-        ("Experience", vec![("Lead Illustrator, Harbor Books", "2021 – present"), ("Freelance Illustrator", "2016 – 2021")]),
-        ("Education", vec![("BFA Illustration, Coastal College of Art", "2016")]),
-        ("Skills", vec![("Ink, gouache, digital painting, book layout, lettering", "")]),
+        ("Research", vec![("Current position, institution", "year – present"), ("Earlier position, institution", "year – year")]),
+        ("Education", vec![("Degree, subject, institution", "year")]),
+        ("Publications", vec![("Author list, title, venue", "year")]),
     ] {
         b.push(Block::Para(styled(head, "Heading1")));
         for (what, when) in items {
@@ -195,14 +192,14 @@ pub fn report() -> Document {
         Block::Para(styled("Report Title", "Title")),
         Block::Para(styled("Subtitle or date", "Subtitle")),
         Block::Para(styled("Summary", "Heading1")),
-        Block::Para(para("Summarise the findings in two or three sentences.")),
+        Block::Para(para("Give the main finding first, then the two facts that support it.")),
         Block::Para(styled("Background", "Heading1")),
-        Block::Para(para("Describe the context and the question the report answers.")),
+        Block::Para(para("Say what question this report answers and why it was asked.")),
         Block::Para(styled("Findings", "Heading1")),
         Block::Para(styled("First finding", "Heading2")),
-        Block::Para(para("Explain the evidence.")),
+        Block::Para(para("Name the source of each number you give.")),
         Block::Para(styled("Recommendations", "Heading1")),
-        Block::Para(para("List what should happen next.")),
+        Block::Para(para("Say who should do what next, and by when.")),
     ];
     d.body = b.into_iter().map(std::sync::Arc::new).collect();
     d
@@ -214,7 +211,6 @@ mod tests {
 
     #[test]
     fn samples_are_valid() {
-        assert_eq!(sample_document().word_count(), 361);
         for d in [sample_document(), letter(), resume(), report()] {
             assert!(d.word_count() > 5);
             let l = wordcraft_layout::layout(&d, &mut wordcraft_layout::LayoutCache::new(), &Default::default());

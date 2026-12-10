@@ -89,12 +89,14 @@ const TAB_FILTERS: [fn(&CommandDef) -> bool; TABS.len()] = [
     in_tab::<10>,
     in_tab::<11>,
     in_tab::<12>,
+    in_tab::<13>,
 ];
 
 /// Categories as Word lists them: the ribbon tabs (not the framework's menu and panel ids), the contextual tabs, the
 /// rest, then All Commands.
 fn areas() -> Vec<Area> {
-    let mut areas: Vec<Area> = TABS.iter().copied().zip(TAB_FILTERS).map(|(name, rows)| Area::new(name, tl!(name), rows)).collect();
+    let mut areas: Vec<Area> =
+        TABS.iter().copied().zip(TAB_FILTERS).map(|(name, rows)| Area::new(name, tl!(crate::ribbon::aive_tab_label(name)), rows)).collect();
     areas.push(Area::new("Contextual Tabs", tl!("Contextual Tabs"), in_context_tab));
     areas.push(Area::new("Other", tl!("Other"), in_no_tab));
     areas.push(Area::new("All Commands", tl!("All Commands"), |_| true));

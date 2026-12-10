@@ -18,10 +18,13 @@ pub const EXPORT: &str = "Use File \u{203a} Export for a copy instead (may lose 
 
 fn props_at(p: &Paragraph, byte: usize) -> Option<&CharProps> {
     let mut end = 0;
-    p.runs.iter().find(|r| {
-        end += r.len;
-        byte < end
-    }).map(|r| &r.props)
+    p.runs
+        .iter()
+        .find(|r| {
+            end += r.len;
+            byte < end
+        })
+        .map(|r| &r.props)
 }
 
 /// Did the formatting of the text that was not retyped (the common start and end) stay as it was?
@@ -91,7 +94,11 @@ fn patched(original: &[u8], before: &[String], after: &[String]) -> Result<Vec<u
     let body = json!({"original_hex": hex, "opened": before, "paragraphs": after}).to_string();
     let agent: ureq::Agent =
         ureq::Agent::config_builder().timeout_global(Some(std::time::Duration::from_secs(60))).proxy(None).http_status_as_error(false).build().into();
-    let reply = agent.post(URL).header("content-type", "application/json").send(body).map_err(|_| "AIVE is not running, so nothing was saved. Start AIVE and save again.".to_string())?;
+    let reply = agent
+        .post(URL)
+        .header("content-type", "application/json")
+        .send(body)
+        .map_err(|_| "AIVE is not running, so nothing was saved. Start AIVE and save again.".to_string())?;
     let ok = reply.status().as_u16() == 200;
     let mut out = Vec::new();
     reply.into_body().into_reader().take(100 << 20).read_to_end(&mut out).map_err(|e| e.to_string())?;
@@ -133,9 +140,7 @@ fn back_up(target: &Path, previous: &[u8]) -> Result<(), String> {
     let fail = |e: std::io::Error| format!("Not saved: the backup failed: {e}");
     let folder = backups().ok_or("Not saved: no folder for the backup.")?;
     std::fs::create_dir_all(&folder).map_err(fail)?;
-    // The name carries the whole path's fingerprint (FNV-1a), so two files called alike keep their own ten.
-    let print = target.to_string_lossy().bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100_0000_01b3));
-    let prefix = format!("{}-{print:016x}-", target.file_stem().unwrap_or_default().to_string_lossy());
+    let prefix = backup_prefix(target);
     let when = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
     write_through(&folder.join(format!("{prefix}{when:024}.docx")), previous).map_err(fail)?;
     let mut mine: Vec<PathBuf> = std::fs::read_dir(&folder)
@@ -149,6 +154,31 @@ fn back_up(target: &Path, previous: &[u8]) -> Result<(), String> {
         let _ = std::fs::remove_file(old);
     }
     Ok(())
+}
+
+/// The start of every backup name of `target`. The name carries the whole path's fingerprint (FNV-1a), so two files
+/// called alike keep their own ten.
+fn backup_prefix(target: &Path) -> String {
+    let print = target.to_string_lossy().bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100_0000_01b3));
+    format!("{}-{print:016x}-", target.file_stem().unwrap_or_default().to_string_lossy())
+}
+
+/// The backups of `target` kept by Save, oldest first: each file and the time it was kept (nanoseconds since 1970).
+pub fn versions(target: &Path) -> Vec<(PathBuf, u128)> {
+    let prefix = backup_prefix(target);
+    let Some(folder) = backups() else { return Vec::new() };
+    let mut out: Vec<(PathBuf, u128)> = std::fs::read_dir(folder)
+        .map(|d| d.flatten().map(|f| f.path()).collect::<Vec<_>>())
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|p| {
+            let name = p.file_name()?.to_str()?;
+            let when = name.strip_prefix(&prefix)?.strip_suffix(".docx")?.parse().ok()?;
+            Some((p.clone(), when))
+        })
+        .collect();
+    out.sort_by_key(|(_, when)| *when);
+    out
 }
 
 fn backups() -> Option<PathBuf> {
@@ -189,13 +219,16 @@ pub fn replace(target: &Path, bytes: &[u8], expected: Option<&[u8]>, good: impl 
     }
     // The folder too, so the rename itself survives a power cut. The new file is already in place if this fails.
     let folder = target.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
-    std::fs::File::open(folder).and_then(|f| f.sync_all()).map_err(|e| format!("Saved, but the folder could not be flushed to disk ({e}): do not cut the power yet."))
+    std::fs::File::open(folder)
+        .and_then(|f| f.sync_all())
+        .map_err(|e| format!("Saved, but the folder could not be flushed to disk ({e}): do not cut the power yet."))
 }
 
 /// Write the session's document to `target` by patching its own file as opened. Nothing is written unless every change can be.
 pub fn save(s: &Session, target: &Path) -> Result<(), String> {
     let is_docx = |p: &Path| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("docx"));
-    let source = s.path.as_deref().filter(|p| is_docx(p) && is_docx(target)).ok_or_else(|| format!("Safe save works on an existing .docx only. {EXPORT}"))?;
+    let source =
+        s.path.as_deref().filter(|p| is_docx(p) && is_docx(target)).ok_or_else(|| format!("Safe save works on an existing .docx only. {EXPORT}"))?;
     if s.password.is_some() {
         return Err(format!("Safe save does not handle password-protected files. {EXPORT}"));
     }
@@ -205,7 +238,8 @@ pub fn save(s: &Session, target: &Path) -> Result<(), String> {
     }
     let name = source.to_string_lossy().into_owned();
     let read = |bytes: &[u8]| crate::io::open_bytes_in(&name, bytes, None, &s.region()).map(|(doc, _)| doc);
-    let (before, after) = changes(&read(&opened)?, &s.doc).map_err(|why| format!("Not saved: {why}. Safe save handles text edits inside existing paragraphs only. {EXPORT}"))?;
+    let (before, after) = changes(&read(&opened)?, &s.doc)
+        .map_err(|why| format!("Not saved: {why}. Safe save handles text edits inside existing paragraphs only. {EXPORT}"))?;
     let out = if before == after { opened.to_vec() } else { patched(&opened, &before, &after).map_err(|why| format!("Not saved: {why}"))? };
     let good = |written: &[u8]| match read(written).and_then(|doc| changes(&doc, &s.doc)) {
         Ok((a, b)) if a == b => Ok(()),

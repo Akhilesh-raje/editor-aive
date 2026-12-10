@@ -106,6 +106,19 @@ fn readouts(app: &mut WordApp, ui: &mut Ui) -> egui::Rect {
         Text::new(tl!("Track Changes: On").to_string()).show(ui);
     }
     missing_fonts(app, ui);
+    // AIVE: the save state and AIVE's state; the second opens the AIVE panel.
+    let saved = if app.session.path.is_none() {
+        tl!("Not saved yet")
+    } else if app.document_unsaved() {
+        tl!("Unsaved changes")
+    } else {
+        tl!("Saved")
+    };
+    Text::new(saved.to_string()).show(ui);
+    #[cfg(not(target_arch = "wasm32"))]
+    if item(ui, crate::aive_panel::status_text(), Some(tl!("Open the AIVE panel").to_string())).clicked() {
+        let _ = app.run("ui.aive", json!({"show": true}));
+    }
     if app.session.prefs.overtype && item(ui, tl!("Overtype").to_string(), Some(tl!("Click to switch back to inserting").to_string())).clicked() {
         let _ = app.run("text.overtype", json!({"value": false}));
     }

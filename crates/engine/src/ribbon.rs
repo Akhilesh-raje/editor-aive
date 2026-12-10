@@ -15,8 +15,12 @@ use crate::Registry;
 
 /// The ribbon's tabs in their default order. `File` opens Backstage: it is always first and
 /// isn't part of the customizable list.
-pub const TABS: [&str; 13] =
-    ["File", "Home", "Insert", "Draw", "Design", "Layout", "References", "Mailings", "Review", "View", "Developer", "Citations", "Help"];
+/// AIVE: the shown tabs first (Write, Add, Page, Sources, Revise, Research, View); the rest are hidden until the
+/// user shows them in Customize Ribbon ([`AIVE_HIDDEN`]).
+pub const TABS: [&str; 14] =
+    ["File", "Home", "Insert", "Layout", "References", "Review", "Research", "View", "Draw", "Design", "Mailings", "Developer", "Citations", "Help"];
+/// AIVE: built-in tabs hidden by default.
+pub const AIVE_HIDDEN: [&str; 6] = ["Draw", "Design", "Mailings", "Developer", "Citations", "Help"];
 /// Tabs that come up with the selection; custom tabs can't take their names.
 pub const CONTEXTUAL_TABS: [&str; 7] =
     ["Table Design", "Table Layout", "Picture Format", "Shape Format", "Equation", "Chart Design", "SmartArt Design"];
@@ -87,7 +91,7 @@ fn reserved(name: &str) -> bool {
 }
 
 fn default_tabs() -> Vec<TabEntry> {
-    TABS.iter().skip(1).map(|t| TabEntry { name: (*t).to_string(), custom: false, hidden: false, groups: Vec::new() }).collect()
+    TABS.iter().skip(1).map(|t| TabEntry { name: (*t).to_string(), custom: false, hidden: AIVE_HIDDEN.contains(t), groups: Vec::new() }).collect()
 }
 
 /// `base`, or `base 2`, `base 3`… whichever `taken` doesn't have yet.

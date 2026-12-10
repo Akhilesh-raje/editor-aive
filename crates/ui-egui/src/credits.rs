@@ -6,7 +6,7 @@
 use std::borrow::Cow;
 
 use craft::ui::patterns::form_dialogs::{
-    AboutInfo, AboutLayout, AboutLink, AboutTab, Contributor as ContributorCredit, Credits, HostedAbout, ModelCredit,
+    AboutInfo, AboutLayout, AboutTab, Contributor as ContributorCredit, Credits, HostedAbout, ModelCredit,
 };
 
 use crate::language_packs::language_data_tab;
@@ -91,8 +91,7 @@ fn about_text(identity: crate::os_window::LaunchIdentity, commit: Option<&str>) 
             let version = crate::i18n::fmt(tl!("{version} ({build})"), &[("version", env!("CARGO_PKG_VERSION")), ("build", build)]);
             (
                 tl!("AIVE Editor").to_string(),
-                tl!("AIVE's local document editor.\nBased on WordCraft by the ArtCraft team.")
-                    .to_string(),
+                tl!("AIVE's local document editor.\nBased on WordCraft by the ArtCraft team.").to_string(),
                 version.to_string(),
             )
         }
@@ -102,11 +101,15 @@ fn about_text(identity: crate::os_window::LaunchIdentity, commit: Option<&str>) 
 fn about_info_for(identity: crate::os_window::LaunchIdentity, commit: Option<&str>) -> AboutInfo {
     let (name, blurb, version) = about_text(identity, commit);
     if identity == crate::os_window::LaunchIdentity::NightlyV1 {
-        return AboutInfo::new(name, blurb, version)
-            .built_with("Based on WordCraft by the ArtCraft team. MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.".to_string());
+        return AboutInfo::new(name, blurb, version).built_with(
+            "Based on WordCraft by the ArtCraft team. MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors."
+                .to_string(),
+        );
     }
-    AboutInfo::new(name, blurb, version)
-        .built_with(tl!("Based on WordCraft by the ArtCraft team. MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.").to_string())
+    AboutInfo::new(name, blurb, version).built_with(
+        tl!("Based on WordCraft by the ArtCraft team. MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.")
+            .to_string(),
+    )
 }
 
 /// The About dialog opened on `tab`, with the Language data tab after Models (`AboutTab::App(0)`). The name

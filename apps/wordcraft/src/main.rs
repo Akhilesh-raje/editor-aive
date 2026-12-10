@@ -330,7 +330,7 @@ fn app_icon() -> Option<egui::IconData> {
     #[cfg(target_os = "macos")]
     let png: &[u8] = include_bytes!("../../../assets/app-icon/wordcraft-macos-512.png");
     #[cfg(not(target_os = "macos"))]
-    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.wordcraft.png");
+    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/app.aive.editor.png");
     eframe::icon_data::from_png_bytes(png).map_err(|e| log::warn!("app icon: {e}")).ok()
 }
 
@@ -519,6 +519,12 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
     if let Err(error) = wordcraft_ui_egui::os_window::select_identity(identity) {
         report_launch_profile_error(&error);
         std::process::exit(2);
+    }
+    // AIVE: settings kept by WordCraft are copied to AIVE Editor's folder once (the old folder is left as it was).
+    if launch_profile::current().root().is_none()
+        && let Err(error) = wordcraft_control_key::migrate_old_settings()
+    {
+        eprintln!("AIVE Editor could not copy the old settings folder: {error}");
     }
     // One data root for everything the app keeps: preferences, window place, logs, recovery,
     // fonts, templates, dictionaries and control token files all come from it.
@@ -1192,7 +1198,7 @@ mod smoke {
                     .build(),
             );
             let spec = InstallSpec::new(ShellInfo::current(), Arc::new(SystemWindows))
-                .app_id("ai.storyteller.wordcraft")
+                .app_id("app.aive.editor")
                 .placement(Arc::new(Mutex::new(Store::in_memory())));
             embed::install(&ctx, spec, &wordcraft_ui_egui::ui_fonts(lang)).map_err(|e| e.to_string()).unwrap();
             let mut frames = Frames::over(ctx.clone());

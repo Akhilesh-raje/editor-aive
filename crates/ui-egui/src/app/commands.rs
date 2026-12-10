@@ -961,9 +961,11 @@ impl WordApp {
                         .into(),
                 ));
             }
-            "ui.discord" => {
-                json!({})
-            }
+            #[cfg(not(target_arch = "wasm32"))]
+            "ui.aive" => match crate::aive_panel::command(self, p) {
+                Ok(v) => v,
+                Err(e) => return Some(Err(e)),
+            },
             "ui.caretAnimation" => {
                 // File › Options › Advanced › Animation: `value` true or false turns the caret's
                 // glide and fading blink on or off; no value reads it.
@@ -1381,8 +1383,8 @@ pub(crate) fn works_without_document(id: &str) -> bool {
             | "ui.printCancel"
             | "ui.fileBrowser"
             | "ui.makeDefaultApp"
-            | "ui.discord"
             | "ui.caretAnimation"
+            | "ui.aive"
             | "ui.startScreen"
             | "ui.citations.provider"
             | "ui.recentRemove"

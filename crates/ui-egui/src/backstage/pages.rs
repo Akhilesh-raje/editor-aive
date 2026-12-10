@@ -207,7 +207,7 @@ pub(super) fn export(ui: &mut Ui, app: &mut WordApp) {
         return;
     }
     heading(ui, "Export");
-    let _ = Text::new(label("Save a copy in another format. Printing goes through a PDF you can print from any viewer.")).show(ui);
+    let _ = Text::new(label("Save a copy in another format; each names what it cannot keep. Your file is not changed. Printing goes through a PDF you can print from any viewer.")).show(ui);
     // The Print page's settings column: the format buttons fill it, not the page (as production's 320 pt rows).
     // The row keeps the page's width from reaching the column, so the column is as wide as its least width.
     let _ = Row::new().show(ui, |ui, _| {

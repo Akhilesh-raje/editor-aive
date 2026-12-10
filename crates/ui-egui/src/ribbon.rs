@@ -80,7 +80,8 @@ pub(crate) fn no_ribbon() -> RibbonOutput<String> {
 /// points high, the least target size the accessibility standard asks for (and the old ribbon's
 /// 24-point-wide icon buttons), a tight gap apart; tabs in the text colour over a 3-point
 /// underline; the body on its own lighter fill, ruled above and below.
-pub(crate) const RIBBON_LOOK: RibbonLook = RibbonLook::new(36, 17).arrow(10).row(24).tabs(3).body(craft::menu::ribbon::RibbonBody::Band);
+// AIVE: a slimmer bar: smaller stacked icons, no group titles, no band behind the groups.
+pub(crate) const RIBBON_LOOK: RibbonLook = RibbonLook::new(22, 16).arrow(10).row(24).tabs(2).body(craft::menu::ribbon::RibbonBody::Plain).untitled();
 
 /// Draws the Read toolbar or the full ribbon, switching to and from the contextual Equation and
 /// Outlining tabs and showing the available tab strip. The output carries the record of the ribbon's
@@ -140,7 +141,7 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
         .iter()
         .map(|(name, custom)| {
             // A custom tab's name is the user's own text: shown as typed.
-            let label = if *custom { name.clone() } else { tl!(name.as_str()).to_string() };
+            let label = if *custom { name.clone() } else { tl!(aive_tab_label(name)).to_string() };
             let tab = RibbonTab::new(name.clone(), label);
             let contextual = wordcraft_engine::ribbon::CONTEXTUAL_TABS.contains(&name.as_str()) && !user_tabs.iter().any(|e| e.name == *name);
             if contextual { tab.contextual() } else { tab }
@@ -219,6 +220,18 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
     out
 }
 
+/// AIVE: the name a built-in tab is shown under (the stored name stays, so saved layouts and commands keep working).
+pub(crate) fn aive_tab_label(name: &str) -> &str {
+    match name {
+        "Home" => "Write",
+        "Insert" => "Add",
+        "Layout" => "Page",
+        "References" => "Sources",
+        "Review" => "Revise",
+        other => other,
+    }
+}
+
 /// The groups of the built-in tab `tab`.
 // PLAN: the tab functions (`home`, `insert`, ..., `equation_tab::show`, `custom_groups`) still take `(app, ui)` at the
 // base; their owners (ribbon-w9, w15-w19) port them to `(row, app)`, which is what is called here. `RibbonRow` has no
@@ -234,6 +247,7 @@ fn tab_body(row: &mut RibbonRow<'_>, app: &mut WordApp, tab: &str) {
         "References" => references(row, app),
         "Mailings" => mailings(row, app),
         "Review" => review(row, app),
+        "Research" => crate::aive_panel::research_tab(row, app),
         "View" => view(row, app),
         "Developer" => developer(row, app),
         "Citations" => zotero(row, app),

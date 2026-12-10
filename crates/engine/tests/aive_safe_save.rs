@@ -16,7 +16,10 @@ fn stand_in(reply: Arc<Mutex<Vec<u8>>>) -> mpsc::Receiver<String> {
                 got.extend_from_slice(&buf[..n]);
                 let text = String::from_utf8_lossy(&got);
                 let Some(at) = text.find("\r\n\r\n") else { continue };
-                let length = text.lines().find_map(|l| l.to_ascii_lowercase().strip_prefix("content-length:").and_then(|v| v.trim().parse::<usize>().ok())).unwrap_or(0);
+                let length = text
+                    .lines()
+                    .find_map(|l| l.to_ascii_lowercase().strip_prefix("content-length:").and_then(|v| v.trim().parse::<usize>().ok()))
+                    .unwrap_or(0);
                 if n == 0 || got.len() >= at + 4 + length {
                     let _ = tx.send(text[at + 4..].to_string());
                     break;

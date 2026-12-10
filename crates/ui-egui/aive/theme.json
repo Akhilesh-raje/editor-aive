@@ -1,0 +1,82 @@
+{
+  "schema": "craft-design-theme",
+  "schema_version": 1,
+  "id": "aive.editor",
+  "name": "AIVE",
+  "version": 1,
+  "variants": "both",
+  "contrast_intent": "standard",
+  "seeds": {
+    "accent": "#1f5f8b",
+    "neutral": "#5f6166",
+    "status": {
+      "bad": "#b3261e",
+      "good": "#276b43",
+      "info": "#1f5f8b",
+      "warn": "#8a5a00"
+    }
+  },
+  "shape": {
+    "edge": "flat",
+    "radius": {
+      "button": 6.0,
+      "control": 6.0,
+      "panel": 8.0,
+      "surface": 8.0,
+      "window": 12.0
+    },
+    "wells": "round"
+  },
+  "light": {
+    "accent.border": "#1f5f8b",
+    "accent.soft": "#1f5f8b1f",
+    "accent.solid": "#1f5f8b",
+    "line.border": "#d6d3cc",
+    "line.control_edge": "#8c8a85",
+    "line.divider": "#e2dfd8",
+    "line.focus": "#1f5f8b",
+    "state.hover": "#ebe8e1",
+    "state.pressed": "#dedad2",
+    "state.selected": "{accent.soft}",
+    "state.selected_hover": "{accent.soft}",
+    "surface.background": "#f6f5f1",
+    "surface.canvas": "#e9e7e1",
+    "surface.chrome": "#f6f5f1",
+    "surface.panel": "#ffffff",
+    "surface.shadow": "#0000001f",
+    "surface.sunken": "#efede7",
+    "text.faint": "#5d6066",
+    "text.muted": "#474a50",
+    "text.normal": "#1c1d1f",
+    "text.on_accent": "#ffffff",
+    "status.good.fg": "#276b43",
+    "status.warn.fg": "#8a5a00",
+    "status.bad.fg": "#b3261e"
+  },
+  "dark": {
+    "accent.border": "#8cc0e6",
+    "accent.soft": "#8cc0e62e",
+    "accent.solid": "#8cc0e6",
+    "line.border": "#3a3e44",
+    "line.control_edge": "#7d838b",
+    "line.divider": "#2c2f34",
+    "line.focus": "#8cc0e6",
+    "state.hover": "#2c3036",
+    "state.pressed": "#363b42",
+    "state.selected": "{accent.soft}",
+    "state.selected_hover": "{accent.soft}",
+    "surface.background": "#17191c",
+    "surface.canvas": "#121416",
+    "surface.chrome": "#1b1e21",
+    "surface.panel": "#202327",
+    "surface.shadow": "#00000080",
+    "surface.sunken": "#1b1e21",
+    "text.faint": "#a9adb3",
+    "text.muted": "#c6c9cd",
+    "text.normal": "#eceded",
+    "text.on_accent": "#0d1b26",
+    "status.good.fg": "#74c995",
+    "status.warn.fg": "#e3b341",
+    "status.bad.fg": "#f2958c"
+  }
+}

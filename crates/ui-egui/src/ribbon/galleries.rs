@@ -74,10 +74,10 @@ fn crop_left(img: &ColorImage, width: usize) -> ColorImage {
     ColorImage::new([keep, h], pixels)
 }
 
-/// A Styles gallery tile: the sample letters in style `id`, the first line starting at the tile's edge.
-pub(crate) fn style_tile_image(doc: &Document, id: &str, ppp: f32, dark_page: bool, dark: bool) -> ColorImage {
-    // Sample letters in the interface's script (`АаБбВвГг` in Russian).
-    let mut p = Paragraph::with_text(tl!("AaBbCcDd"), CharProps::default()).styled(id);
+/// A Styles gallery tile: the style's shown name drawn in the style itself (AIVE), the first line starting at the
+/// tile's edge.
+pub(crate) fn style_tile_image(doc: &Document, id: &str, name: &str, ppp: f32, dark_page: bool, dark: bool) -> ColorImage {
+    let mut p = Paragraph::with_text(name, CharProps::default()).styled(id);
     p.props.space_before = Some(0.0);
     p.props.align = Some(wordcraft_doc::Align::Left);
     // Keep hanging indents (bullets) but start the first line at the tile's left edge.
@@ -153,7 +153,7 @@ pub(crate) fn styles(ui: &mut Ui, app: &mut WordApp, current: Option<&str>) {
     let out = {
         let doc = &app.session.doc;
         let makers: Vec<Maker<'_>> =
-            entries.iter().map(|(id, _)| Box::new(move || style_tile_image(doc, id, ppp, dark_page, dark)) as Maker<'_>).collect();
+            entries.iter().map(|(id, name)| Box::new(move || style_tile_image(doc, id, name, ppp, dark_page, dark)) as Maker<'_>).collect();
         let items = image_items("style", &entries, &makers, ppp, revision);
         // Each tile shows the sample's first letters at their size: a large thumbnail as wide as `STYLE_TILE_W` crops
         // them (68 by 48 points), so the sample is not scaled down, with the style's name under it.
@@ -162,7 +162,8 @@ pub(crate) fn styles(ui: &mut Ui, app: &mut WordApp, current: Option<&str>) {
                 .tiles(6, 3)
                 .thumb(ThumbSize::Large)
                 .aspect(ThumbAspect::new(17, 12))
-                .caption(CaptionPlace::Below)
+                // AIVE: the tile itself shows the name, so no caption under it (the name stays the tile's label).
+                .caption(CaptionPlace::None)
                 .framed()
                 .more(GalleryMore::Command(CommandRef::with_params("view.stylesPane", json!({"value": true}))))
                 .show(ui)
@@ -364,10 +365,10 @@ mod tests {
     #[test]
     fn style_tile_keeps_opaque_paper_and_legible_contrast_in_dark_mode() {
         let doc = Document::new();
-        let light = style_tile_image(&doc, "Normal", 1.0, false, false);
-        let dark = style_tile_image(&doc, "Normal", 1.0, false, true);
-        let dark_page_light_ui = style_tile_image(&doc, "Normal", 1.0, true, false);
-        let dark_page_dark_ui = style_tile_image(&doc, "Normal", 1.0, true, true);
+        let light = style_tile_image(&doc, "Normal", "Normal", 1.0, false, false);
+        let dark = style_tile_image(&doc, "Normal", "Normal", 1.0, false, true);
+        let dark_page_light_ui = style_tile_image(&doc, "Normal", "Normal", 1.0, true, false);
+        let dark_page_dark_ui = style_tile_image(&doc, "Normal", "Normal", 1.0, true, true);
 
         assert!(light.pixels.iter().all(|p| p.a() == 255), "light-mode style tile keeps opaque paper");
         assert!(dark.pixels.iter().all(|p| p.a() == 255), "dark-mode style tile keeps opaque paper (not a translucent veil)");
@@ -417,12 +418,12 @@ mod tests {
         style.para.indent_left = Some(0.0);
         style.para.indent_first = Some(-36.0);
         Arc::make_mut(&mut doc.styles).upsert(style);
-        let preview = style_tile_image(&doc, "Hanging", 1.0, false, false);
+        let preview = style_tile_image(&doc, "Hanging", "Hanging style", 1.0, false, false);
         let [w, h] = preview.size;
         let inked: Vec<bool> = (0..w).map(|x| (0..h).any(|y| preview.pixels.get(y * w + x).is_some_and(|p| p.a() > 0 && p.r() < 160))).collect();
         let first = inked.iter().position(|&i| i).expect("the preview has text");
         let last = inked.iter().rposition(|&i| i).unwrap_or(first);
-        // "AaBbCcDd" begins at the left margin (1 point) and is whole: it is about 60 points wide.
+        // The name begins at the left margin (1 point) and is whole.
         assert!(first < 6, "the first line starts off the tile's left edge (ink from column {first})");
         assert!(last - first > 40, "the first line is cut off by the tile's left edge (ink {first}..{last})");
     }

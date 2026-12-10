@@ -356,7 +356,7 @@ pub fn specs() -> Vec<CommandSpec> {
             Ok(json!({"value": s.view.show_markup}))
         })
         .pure(),
-        CommandSpec::new("review.editor", "Editor", "Home › Editor", |s, v| s.run("review.spelling", v)).pure(),
+        CommandSpec::new("review.editor", "Spelling and grammar", "Home › Editor", |s, v| s.run("review.spelling", v)).pure(),
         CommandSpec::new("select.similar", "Select Text with Similar Formatting", "Home › Editing › Select", select_similar).pure(),
         CommandSpec::new("select.extend", "Extend Selection", "Editing › Selection", |s, _| {
             // F8 grows the selection: word → sentence → paragraph → document.

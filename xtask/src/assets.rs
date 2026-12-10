@@ -40,7 +40,9 @@ pub fn run(root: &Path) -> Result<(), String> {
         return Err(format!("git ls-files failed ({}): {}", out.status, String::from_utf8_lossy(&out.stderr).trim()));
     }
     let files: Vec<String> = git_paths(&out.stdout).into_iter().filter(|l| root.join(l).exists()).collect();
-    let md = std::fs::read_to_string(root.join("ATTRIBUTION.md")).map_err(|e| format!("ATTRIBUTION.md: {e}"))?;
+    let mut md = std::fs::read_to_string(root.join("ATTRIBUTION.md")).map_err(|e| format!("ATTRIBUTION.md: {e}"))?;
+    // AIVE: AIVE's own assets are listed in docs/ip/ASSET_REGISTER.md; upstream's ATTRIBUTION.md stays as they wrote it.
+    md.push_str(&std::fs::read_to_string(root.join("docs/ip/ASSET_REGISTER.md")).unwrap_or_default());
     let miss = missing(&files, &md);
     if miss.is_empty() {
         println!("assets: all {} asset files attributed in ATTRIBUTION.md", files.iter().filter(|f| is_asset(f)).count());

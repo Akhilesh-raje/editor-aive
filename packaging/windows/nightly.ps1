@@ -19,7 +19,7 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
     UnsignedArchive = "wordcraft-$Version-windows-x86_64-nightly.unsigned.zip"
     Executables = @('wordcraft.exe')
     Channel = 'nightly-v1'
-    AppId = 'ai.storyteller.wordcraft.nightly-v1'
+    AppId = 'app.aive.editor.nightly-v1'
   }
 }
 

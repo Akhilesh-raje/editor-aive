@@ -40,6 +40,17 @@ static APP_SIZES: std::sync::LazyLock<std::sync::Arc<craft::theme::AppSizes>> = 
     std::sync::Arc::new(craft::theme::AppSizes { all, ..Default::default() })
 });
 
+/// AIVE: the interface theme (`aive/theme.json`, the source of docs/design/TOKENS.md). A file that does not parse
+/// leaves the suite's default theme, which `aive_theme_parses` rules out.
+static AIVE_THEME: std::sync::LazyLock<Option<std::sync::Arc<craft::theme::ThemeDef>>> =
+    std::sync::LazyLock::new(|| craft::theme::format::parse(include_bytes!("../aive/theme.json")).ok().map(|f| std::sync::Arc::new(f.theme)));
+
+#[cfg(test)]
+#[test]
+fn aive_theme_parses() {
+    assert!(AIVE_THEME.is_some());
+}
+
 impl WordApp {
     /// Creates the app: adopts the system locale, then initializes the document session, UI state,
     /// services, printing, canvas, dialogs, previews and font tracking.
@@ -228,6 +239,9 @@ impl WordApp {
             .wheel_speed(WheelSpeed::new(line, point))
             .alt_code_pages(AltCodePages::new(ansi, oem))
             .set(ComponentSet::Productivity);
+        if let Some(theme) = AIVE_THEME.as_ref() {
+            env = env.library_theme(std::sync::Arc::clone(theme));
+        }
         env.motion = self.ui.animations.motion_drawn(self.software_drawing);
         env.sizes = std::sync::Arc::clone(&APP_SIZES);
         env

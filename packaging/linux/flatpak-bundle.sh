@@ -11,12 +11,12 @@
 # `appstreamcli compose`; the freedesktop runtime and SDK named in the manifest are
 # installed per-user from Flathub. Unless --no-test, the bundle is then installed per-user and
 # `wordcraft-cli --version` is run inside the sandbox as a smoke test.
-# Manifest: packaging/linux/flatpak/ai.storyteller.wordcraft.bundle.yml.
+# Manifest: packaging/linux/flatpak/app.aive.editor.bundle.yml.
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.wordcraft
+APP_ID=app.aive.editor
 FLATPAK_ID="$APP_ID"
 # The remote indexes both app IDs on the stable ref branch; IDs isolate installations.
 FLATPAK_BRANCH=stable
@@ -65,7 +65,7 @@ tar -xzf "$TARBALL" -C "$WORK/stage" --strip-components=1
 if [[ "$FLATPAK_ID" != "$APP_ID" ]]; then
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
       -e "s|^Name=WordCraft$|Name=WordCraft Nightly|" \
-      -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.wordcraft.nightly-v1|' \
+      -e 's|^StartupWMClass=.*|StartupWMClass=app.aive.editor.nightly-v1|' \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"
@@ -85,8 +85,8 @@ if [[ "$FLATPAK_ID" != "$APP_ID" ]]; then
   # The nightly tar carries the launcher in bin/wordcraft and the GUI in lib/wordcraft-nightly/;
   # the bundle must install both. The launcher keeps the profile under XDG_DATA_HOME, which inside
   # the sandbox is this app's own persistent data directory
-  # (~/.var/app/ai.storyteller.wordcraft.nightly/data), not the throwaway sandbox home.
-  sed -e "s|ai\.storyteller\.wordcraft|$FLATPAK_ID|g" \
+  # (~/.var/app/app.aive.editor.nightly/data), not the throwaway sandbox home.
+  sed -e "s|app\.aive\.editor|$FLATPAK_ID|g" \
       -e 's|^\(      - install -Dm755 bin/wordcraft /app/bin/wordcraft\)$|\1\n      - install -Dm755 lib/wordcraft-nightly/wordcraft /app/lib/wordcraft-nightly/wordcraft|' \
       "$HERE/flatpak/$APP_ID.bundle.yml" >"$WORK/$FLATPAK_ID.yml"
   grep -qx '      - install -Dm755 lib/wordcraft-nightly/wordcraft /app/lib/wordcraft-nightly/wordcraft' \

@@ -63,3 +63,9 @@ TC6, EA1, EA2: **PENDING on screen.** "Run checks", "Export as IEEE" and "Sugges
 | R-f Tokens | one token set, light and dark separately, one accent, 8 px grid, rounded panels, visible focus ring; every text/background pair ≥ 4.5:1 and every control boundary ≥ 3:1 checked by a script; written to docs/design/TOKENS.md |
 | R-g Assets | every user-visible inherited icon and sample text replaced by AIVE-made or CC0/OFL assets, each in ASSET_REGISTER.md; internal test fixtures may stay |
 | R-h Checks | the test suites of the changed crates pass; Safe save S-b re-run passes; every new control reachable by keyboard; screenshots of the start screen, the editor, the panel in each state, light and dark, in docs/design/editor/; a DECISIONS.md row per screen |
+
+## Release (founder, 2026-12-10)
+| Gate | Pass mark |
+|---|---|
+| REL-a Packaging | before any installer ships, `packaging/` contains no upstream names (storyteller, ArtCraft, Discord, WordCraft except the credit) |
+| REL-b Licence | the licence named in the package metadata is decided by the founder |

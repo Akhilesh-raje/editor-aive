@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 
 use super::WordApp;
 
-pub const TABS: [&str; 13] = wordcraft_engine::ribbon::TABS;
+pub const TABS: [&str; 14] = wordcraft_engine::ribbon::TABS;
 
 /// True when the caret/selection touches a picture (#147).
 pub fn has_picture_selected(s: &wordcraft_engine::Session) -> bool {
@@ -189,14 +189,14 @@ mod tests {
             .into_iter()
             .filter(|r| {
                 r.fill != egui::Color32::TRANSPARENT
-                    && (r.rect.height() - 3.0).abs() < 0.6
+                    && (r.rect.height() - 2.0).abs() < 0.6
                     && r.rect.width() >= 15.0
                     && r.rect.width() <= 150.0
                     && r.rect.bottom() <= tab_bottom + 6.0
             })
             .map(|r| r.rect.center().x)
             .next()
-            .expect("ribbon 3pt tab underline rect")
+            .expect("ribbon 2pt tab underline rect (AIVE's slimmer bar)")
     }
 
     fn run_pass(ctx: &egui::Context, app: &mut WordApp, now: f64) -> egui::FullOutput {
@@ -212,7 +212,7 @@ mod tests {
         })
     }
 
-    /// Switching tabs slides the real ribbon's 3pt underline between tabs and reverses mid-motion.
+    /// Switching tabs slides the real ribbon's 2pt underline between tabs and reverses mid-motion.
     #[test]
     fn tab_underline_slides_and_can_reverse_mid_motion() {
         let ctx = crate::test_harness::context();

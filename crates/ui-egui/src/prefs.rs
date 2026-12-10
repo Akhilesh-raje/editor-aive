@@ -196,7 +196,7 @@ impl Default for Prefs {
             animations: theme::Animations::default(),
             legacy_dark: None,
             nav_tab: "headings".into(),
-            nav_pane: false,
+            nav_pane: true, // AIVE: the outline of headings shows on the left by default
             styles_pane_dock: wordcraft_engine::StylesPaneDock::Right,
             styles_pane_float: None,
             styles_pane_width: None,

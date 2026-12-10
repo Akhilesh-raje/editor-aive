@@ -26,7 +26,7 @@ sha256sum "$HERE/nightly-tar-launch.sh" | cut -d' ' -f1 | grep -qx \
 
 home="$work/home with space"
 mkdir -p "$home"
-identity="ai.storyteller.wordcraft.nightly"
+identity="app.aive.editor.nightly"
 
 expect() {
   local root="$1" actual

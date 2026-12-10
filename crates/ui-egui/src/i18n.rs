@@ -419,6 +419,8 @@ pub fn style_name(style: &wordcraft_doc::Style) -> String {
 /// A built-in style's English name in the current language; numbered families go through one
 /// template each (`Heading {n}`), and names without a translation stay English.
 pub fn builtin_style_name(name: &str) -> String {
+    // AIVE: the shown name of No Spacing (the document keeps the stored name).
+    let name = if name == "No Spacing" { "Compact" } else { name };
     let direct = t(name);
     if direct != name {
         return direct.to_string();

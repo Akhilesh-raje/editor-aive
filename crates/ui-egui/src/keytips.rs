@@ -230,7 +230,7 @@ fn controls(tab: &str) -> Vec<Control> {
             m("Paste", "edit.paste"),
             c("Cut", "edit.cut"),
             c("Copy", "edit.copy"),
-            c("Format Painter", "edit.formatPainter"),
+            c("Copy style", "edit.formatPainter"),
             c("Bold", "format.bold"),
             c("Italic", "format.italic"),
             m("Underline", "format.underline"),
@@ -257,8 +257,8 @@ fn controls(tab: &str) -> Vec<Control> {
             c("Find", "edit.find"),
             d("Replace", "replace"),
             m("Select", "select.all"),
-            c("Dictate", "tools.dictate"),
-            c("Editor", "review.spelling"),
+            c("Voice", "tools.dictate"),
+            c("AIVE Check", "ui.aive"),
         ],
         "Insert" => vec![
             m("Cover Page", "insert.coverPage"),
@@ -425,7 +425,7 @@ fn controls(tab: &str) -> Vec<Control> {
             c("Full Screen", "view.fullScreen"),
             c("Macros", "tools.macros"),
         ],
-        "Help" => vec![d("Help", "about"), c("Community Discord", "ui.discord"), d("Commands", "commands")],
+        "Help" => vec![d("Help", "about"), d("Commands", "commands")],
         "Table Design" => {
             vec![m("Shading", "table.shading"), m("Borders", "table.borders"), c("Border Painter", "table.borderPainter")]
         }

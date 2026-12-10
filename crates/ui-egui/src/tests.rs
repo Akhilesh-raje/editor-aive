@@ -2136,7 +2136,6 @@ fn title_and_account_buttons_work() {
         (Role::Button, "Undo History"),
         (Role::Button, "Customize Quick Access Toolbar"),
         (Role::Button, "Document1 \u{2014} Not saved"),
-        (Role::Button, "Discord"),
         (Role::Button, "AIVE Editor User"),
     ] {
         assert!(h.query_by_role_and_label(role, label).is_some(), "title bar missing {role:?} {label:?}");
@@ -2321,7 +2320,7 @@ fn the_default_app_button_shows_only_with_the_hosts_hook() {
         a.run("ui.backstage", json!({"value": true, "page": "options"})).unwrap();
         let mut h = crate::test_harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_eframe(|_| a);
         h.run_steps(4);
-        assert!(h.query_by_label("Show the community button in the title bar").is_some(), "hook {hook}: the Options page rendered");
+        assert!(h.query_by_label("Show the mini toolbar when text is selected").is_some(), "hook {hook}: the Options page rendered");
         assert_eq!(h.query_all_by_label_contains(LABEL).count(), hook as usize, "hook {hook}: one caption on the button");
         if hook {
             h.get_by_role_and_label(egui::accesskit::Role::Button, LABEL).click();
@@ -3625,7 +3624,7 @@ fn task_panes_share_an_edge_close_and_keep_the_styles_place() {
 }
 
 /// #2526: the Navigation pane stays as the person left it at the next launch, and a
-/// `ui.json` from before the setting leaves it closed.
+/// `ui.json` from before the setting opens it (AIVE shows the outline by default).
 #[test]
 fn navigation_pane_visibility_survives_restart() {
     let mut first = app();
@@ -3647,7 +3646,7 @@ fn navigation_pane_visibility_survives_restart() {
 
     let mut old = app();
     old.apply_prefs(serde_json::from_str(r#"{"navTab": "headings"}"#).unwrap());
-    assert!(!old.session.view.nav_pane, "no saved value: closed");
+    assert!(old.session.view.nav_pane, "no saved value: the outline is open, AIVE's default");
 }
 
 /// The same across windows: Check spelling as you type turned off in a second window on a document

@@ -441,6 +441,19 @@ pub(crate) fn export_name(name: &str, format: &str) -> String {
     }
 }
 
+/// AIVE: what an export to `format` cannot keep, said under its button. Only the .docx list is measured (gate (f));
+/// the others say what the format itself has no place for, or that nothing was measured.
+pub(crate) fn export_losses(format: &str) -> &'static str {
+    match format {
+        "docx" => "Not Safe save: written anew, so theme colours, revision marks' ids and some table and spacing formatting are lost (measured).",
+        "pdf" => "Pages only: the copy cannot be edited as a document.",
+        "png" => "One page as a picture: no editable text.",
+        "txt" => "Text only: all formatting, pictures, headers and footers; tables become plain text.",
+        "md" => "Fonts, colours, page size and margins, headers and footers, and text boxes.",
+        _ => "What this format loses has not been measured yet: expect formatting to change.",
+    }
+}
+
 /// The "save a copy" formats (File › Export, and below the settings on the Print page).
 pub fn export_formats(app: &mut WordApp, ui: &mut Ui) {
     // A refused or failed export, said here because Backstage hides the status bar (Export and Print pages both draw this).
@@ -451,6 +464,10 @@ pub fn export_formats(app: &mut WordApp, ui: &mut Ui) {
     for &(label, ext) in EXPORT_FORMATS {
         if clicked(&Button::new(tl!(label)).id_salt(ext).sizing(Sizing::FillWidth).align(HAlign::Start).show(ui)) {
             app.export_dialog(ext);
+        }
+        if app.ui.backstage_page == "export" {
+            // Only on File › Export: below the Print page's settings the lines would widen the column over the preview.
+            Text::new(format!("{} {}", tl!("Cannot keep:"), tl!(export_losses(ext)))).show(ui);
         }
     }
     // Linux and the BSDs (#3535): WordCraft's own browser when the system dialog doesn't appear.
