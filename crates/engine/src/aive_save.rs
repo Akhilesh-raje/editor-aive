@@ -136,6 +136,11 @@ fn write_through(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 }
 
 /// The new version of one document in the backup folder; only its newest [`BACKUPS`] stay.
+/// A copy of the file as it is now goes to the backup folder; used before Save replaces a non-.docx file.
+pub fn back_up_file(target: &Path) -> Result<(), String> {
+    back_up(target, &std::fs::read(target).map_err(|e| format!("Not saved: the backup failed: {e}"))?)
+}
+
 fn back_up(target: &Path, previous: &[u8]) -> Result<(), String> {
     let fail = |e: std::io::Error| format!("Not saved: the backup failed: {e}");
     let folder = backups().ok_or("Not saved: no folder for the backup.")?;

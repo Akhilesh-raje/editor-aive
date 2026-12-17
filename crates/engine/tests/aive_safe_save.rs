@@ -64,7 +64,7 @@ fn only_typed_text_is_saved_and_everything_else_is_refused() {
     again.run("file.open", &json!({"path": new.to_string_lossy()})).unwrap();
     let text = again.run("document.text", &json!({})).map(|v| v.to_string()).unwrap_or_default();
     assert!(text.contains("made-up second line") && text.contains("Bold."), "reopened with what was typed: {text}");
-    assert!(writer.run("file.save", &json!({"path": dir.join("other.odt").to_string_lossy()})).is_err(), "other formats go through Export");
+    writer.run("file.save", &json!({"path": dir.join("other.odt").to_string_lossy()})).expect("a new path in another format uses the writer (decision 10, revised)");
 
     let open = || {
         let mut s = Session::new(wordcraft_doc::Document::default());
