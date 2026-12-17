@@ -487,9 +487,19 @@ fn save(s: &mut Session, v: &Value) -> CmdResult {
             return Err(CmdError::Params(format!("`format` is \"{FORMAT_WORD_2003}\" or \"{FORMAT_FLAT_OPC}\", and only for an .xml file")));
         }
     }
-    // AIVE patch 007: Safe save. Only a copy (above) or a page image/PDF/plain text uses this program's writer.
+    // AIVE patch 007, rule of 2026-12-10 (decision 10): Safe save when saving over the .docx this document was
+    // opened from (its bytes were recorded then). A new document, one created here, or a Save As to another path
+    // has no original to protect: the writer saves it. Other formats are copies, through File › Export.
     #[cfg(not(target_arch = "wasm32"))]
-    if !as_copy && !["pdf", "png", "txt", "md", "html"].contains(&ext.as_str()) {
+    let own_opened_docx = ext == "docx" && s.password.is_none() && s.path.as_deref() == Some(path.as_path()) && crate::aive_save::recorded(&path).is_some();
+    #[cfg(not(target_arch = "wasm32"))]
+    if !as_copy && !own_opened_docx && !["docx", "docm", "dotx", "dotm", "pdf", "png", "txt", "md", "html"].contains(&ext.as_str()) {
+        return Err(CmdError::Failed(format!(
+            "Save writes Word documents (.docx). For .{ext}, use File › Export: it lists what that format cannot keep."
+        )));
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    if !as_copy && own_opened_docx {
         crate::aive_save::save(s, &path).map_err(CmdError::Failed)?;
         s.path = Some(path.clone());
         s.disk_stamp = crate::io::file_stamp(&path);

@@ -5,6 +5,13 @@ use std::sync::{Arc, Mutex, mpsc};
 use serde_json::json;
 use wordcraft_engine::Session;
 
+/// Where Safe save keeps backups: `AIVE_BACKUPS`, else `~/.aive/editor-backups` (the sandbox sets only HOME).
+fn backup_dir() -> std::path::PathBuf {
+    std::env::var_os("AIVE_BACKUPS")
+        .map(Into::into)
+        .unwrap_or_else(|| std::path::Path::new(&std::env::var_os("HOME").expect("HOME")).join(".aive/editor-backups"))
+}
+
 fn stand_in(reply: Arc<Mutex<Vec<u8>>>) -> mpsc::Receiver<String> {
     let listener = std::net::TcpListener::bind("127.0.0.1:8000").expect("port 8000 free (run inside aive-sandbox.sh)");
     let (tx, rx) = mpsc::channel();
@@ -47,7 +54,18 @@ fn only_typed_text_is_saved_and_everything_else_is_refused() {
     writer.run("file.save", &json!({"path": path, "copy": true})).unwrap();
     let original = std::fs::read(&file).unwrap();
     assert!(writer.run("file.save", &json!({"path": path, "copy": true})).is_err(), "an export never overwrites");
-    assert!(writer.run("file.save", &json!({"path": dir.join("new.docx").to_string_lossy()})).is_err(), "no original: no safe save");
+    // Decision 10: a document made here has no original to protect, so Save uses the writer, and keeps doing so.
+    let new = dir.join("new.docx");
+    let first = writer.run("file.save", &json!({"path": new.to_string_lossy()})).expect("a new document saves");
+    assert!(first.get("safeSave").is_none(), "the writer, not Safe save: {first}");
+    writer.run("format.bold", &json!({"value": true})).unwrap();
+    writer.run("text.insert", &json!({"text": " Bold."})).unwrap();
+    writer.run("file.save", &json!({})).expect("a formatting change in a document made here saves too");
+    let mut again = Session::new(wordcraft_doc::Document::default());
+    again.run("file.open", &json!({"path": new.to_string_lossy()})).unwrap();
+    let text = again.run("document.text", &json!({})).map(|v| v.to_string()).unwrap_or_default();
+    assert!(text.contains("made-up second line") && text.contains("Bold."), "reopened with what was typed: {text}");
+    assert!(writer.run("file.save", &json!({"path": dir.join("other.odt").to_string_lossy()})).is_err(), "other formats go through Export");
 
     let open = || {
         let mut s = Session::new(wordcraft_doc::Document::default());
@@ -99,7 +117,7 @@ fn only_typed_text_is_saved_and_everything_else_is_refused() {
     for version in 0..14u8 {
         wordcraft_engine::aive_save::replace(&many, &[version], None, |_| Ok(())).unwrap();
     }
-    let mut kept: Vec<_> = std::fs::read_dir(std::env::var("AIVE_BACKUPS").unwrap())
+    let mut kept: Vec<_> = std::fs::read_dir(backup_dir())
         .unwrap()
         .flatten()
         .filter(|f| f.file_name().to_string_lossy().starts_with("many-"))
@@ -123,7 +141,30 @@ fn only_typed_text_is_saved_and_everything_else_is_refused() {
     assert_eq!(body["opened"][0], "A made-up first line.");
     assert_eq!(body["paragraphs"][0], "Now A made-up first line.");
     assert_eq!(std::fs::read(&file).unwrap(), std::fs::read(&good).unwrap());
-    let kept: Vec<_> = std::fs::read_dir(std::env::var("AIVE_BACKUPS").unwrap()).unwrap().flatten().collect();
+    let kept: Vec<_> = std::fs::read_dir(backup_dir()).unwrap().flatten().collect();
     assert!(kept.iter().any(|f| std::fs::read(f.path()).unwrap() == original), "the previous version is kept");
     let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Decision 12: a password-protected .docx opened from disk is never overwritten by the writer; Save As writes a new file.
+#[test]
+fn a_password_protected_docx_is_not_overwritten_but_save_as_works() {
+    let dir = std::env::temp_dir().join(format!("aive-pw-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("secret.docx");
+    let mut maker = Session::new(wordcraft_doc::Document::default());
+    maker.run("text.insert", &json!({"text": "Locked text."})).unwrap();
+    maker.run("file.save", &json!({"path": file.to_string_lossy(), "password": "pw"})).unwrap();
+    let original = std::fs::read(&file).unwrap();
+
+    let mut s = Session::new(wordcraft_doc::Document::default());
+    s.run("file.open", &json!({"path": file.to_string_lossy(), "password": "pw"})).unwrap();
+    s.run("text.insert", &json!({"text": "More "})).unwrap();
+    let refused = s.run("file.save", &json!({})).unwrap_err().to_string();
+    assert!(refused.contains("password-protected") && refused.contains("Save As"), "{refused}");
+    assert_eq!(std::fs::read(&file).unwrap(), original, "the original is untouched");
+
+    let copy = dir.join("copy.docx");
+    s.run("file.saveAs", &json!({"path": copy.to_string_lossy(), "password": "pw"})).expect("Save As uses the writer");
+    assert!(copy.exists());
 }

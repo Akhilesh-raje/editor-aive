@@ -369,7 +369,7 @@ fn existing_file_is_unchanged_and_successful_save_removes_copy() {
     assert_eq!(s.doc, expected);
     assert!(s.path.is_none() && s.dirty);
     assert_eq!(fs::read(&file).unwrap(), original);
-    let saved = t.0.join("recovered.json");
+    let saved = t.0.join("recovered.docx");
     s.run("file.save", &json!({"path": saved})).unwrap();
     settle(&mut s);
     assert!(records(&root).is_empty());
@@ -562,7 +562,7 @@ fn closing_or_saving_a_document_deletes_only_its_copy() {
     assert_eq!(records(&t.0).len(), 3);
     let kept = s.recovery_slot.id.clone().unwrap();
     s.close_document(ids[0]).unwrap();
-    s.with_document(ids[1], |s| s.run("file.save", &json!({"path": files.0.join("saved.json")})).unwrap()).unwrap();
+    s.with_document(ids[1], |s| s.run("file.save", &json!({"path": files.0.join("saved.docx")})).unwrap()).unwrap();
     settle(&mut s);
     assert_eq!(records(&t.0), [kept], "only the open dirty document's copy is left");
     assert!(s.recovery_documents().is_empty());
@@ -614,7 +614,7 @@ fn finish_recovery_covers_every_open_document() {
     assert_eq!(records(&t.0).len(), 3);
     let dirty = s.recovery_slot.id.clone().unwrap();
     // No tick between these and the exit.
-    s.with_document(ids[0], |s| s.run("file.save", &json!({"path": files.0.join("saved.json")})).unwrap()).unwrap();
+    s.with_document(ids[0], |s| s.run("file.save", &json!({"path": files.0.join("saved.docx")})).unwrap()).unwrap();
     s.close_document(ids[1]).unwrap();
     s.finish_recovery();
     assert_eq!(records(&t.0), [dirty]);

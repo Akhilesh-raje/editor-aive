@@ -10568,8 +10568,12 @@ fn password_protected_documents_round_trip() {
     assert_eq!(run(&mut t, "file.info", json!({}))["encrypted"], true);
     // Saving again keeps the password, as Word does.
     run(&mut t, "text.insert", json!({"text": "Q3 "}));
-    run(&mut t, "file.save", json!({}));
-    let (doc, encrypted) = crate::io::open_path_with(&path, Some("hunter2")).unwrap();
+    // Decision 12: Save never overwrites a protected file opened from disk; Save As writes a new, protected one.
+    let refused = t.run("file.save", &json!({})).unwrap_err().to_string();
+    assert!(refused.contains("password-protected"), "{refused}");
+    let moved = dir.join("moved.docx");
+    run(&mut t, "file.saveAs", json!({"path": moved.to_string_lossy()}));
+    let (doc, encrypted) = crate::io::open_path_with(&moved, Some("hunter2")).unwrap();
     assert!(encrypted && doc.plain_text(StoryRef::Body).contains("Q3"));
 
     // Removing the password saves the document unencrypted.
@@ -10579,7 +10583,7 @@ fn password_protected_documents_round_trip() {
     assert_eq!(run(&mut t, "file.encrypt", json!({"password": null}))["encrypted"], false);
     assert!(t.dirty, "removing the password is a change to save");
     run(&mut t, "file.save", json!({}));
-    assert!(crate::io::open_path(&path).unwrap().plain_text(StoryRef::Body).contains("Quarterly"));
+    assert!(crate::io::open_path(&moved).unwrap().plain_text(StoryRef::Body).contains("Quarterly"));
     // A password never shows in debug output.
     assert_eq!(format!("{:?}", crate::io::Password::new("hunter2")), "Password(***)");
     let _ = std::fs::remove_dir_all(&dir);
