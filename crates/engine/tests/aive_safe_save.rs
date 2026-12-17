@@ -5,11 +5,10 @@ use std::sync::{Arc, Mutex, mpsc};
 use serde_json::json;
 use wordcraft_engine::Session;
 
-/// Where Safe save keeps backups: `AIVE_BACKUPS`, else `~/.aive/editor-backups` (the sandbox sets only HOME).
+/// Where Safe save keeps backups. Never the real `~/.aive/editor-backups` (pruning would delete real backups):
+/// the test refuses to run unless `AIVE_BACKUPS` is set, as aive-sandbox.sh does.
 fn backup_dir() -> std::path::PathBuf {
-    std::env::var_os("AIVE_BACKUPS")
-        .map(Into::into)
-        .unwrap_or_else(|| std::path::Path::new(&std::env::var_os("HOME").expect("HOME")).join(".aive/editor-backups"))
+    std::env::var_os("AIVE_BACKUPS").expect("AIVE_BACKUPS must be set (run inside aive-sandbox.sh); never use the real backup folder").into()
 }
 
 fn stand_in(reply: Arc<Mutex<Vec<u8>>>) -> mpsc::Receiver<String> {

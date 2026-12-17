@@ -8,5 +8,5 @@ mkdir -p "$SRC/target"
 exec bwrap --unshare-all --die-with-parent --new-session --clearenv \
   --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib /lib64 \
   --ro-bind-try /etc/ld.so.cache /etc/ld.so.cache --ro-bind-try /etc/alternatives /etc/alternatives --ro-bind-try /etc/fonts /etc/fonts \
-  --proc /proc --dev /dev --tmpfs /tmp --dir /tmp/home --setenv PATH /usr/bin --setenv HOME /tmp/home --setenv LANG C.UTF-8 \
+  --proc /proc --dev /dev --tmpfs /tmp --dir /tmp/home --setenv PATH /usr/bin --setenv HOME /tmp/home --setenv AIVE_BACKUPS /tmp/home/test-backups --setenv LANG C.UTF-8 \
   --bind "$SRC" "$SRC" --ro-bind "$CARGO" "$CARGO" --setenv CARGO_HOME "$CARGO" --setenv CARGO_TARGET_DIR "$SRC/target" --chdir "$SRC" "$@"

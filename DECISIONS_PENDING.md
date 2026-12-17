@@ -21,3 +21,10 @@
 |---|---|---|
 | 10 | 27 engine tests fail and have since patch 007 (Safe save, 2026-12-09), none from the redesign: 23 upstream tests save a new or non-.docx file through `file.save`/`file.saveAs`, which Safe save refuses by design; 1 Safe save test expects a file recorded when opened (the AIVE_BACKUPS one passes with the variable set); `commands_do_not_touch_the_file_system_themselves` flags `aive_save.rs`; 2 are sandbox-only (no craft-i18n hyphenation data, named-pipe timeout). Fixing them means rewriting upstream tests to expect the refusal, or routing Safe save's file access through `crate::io` | left as they are: tests are not weakened without the founder; listed here as BLOCKED |
 | 11 | "Save (keeps everything you didn't change)" made File's side menu 363 pt wide instead of its 200 pt rail | the side menu row reads "Save"; the full wording is the Save command's own name (tooltips, Quick Access Toolbar, command list, keyboard help) and the AIVE panel's footer |
+
+## Overnight run 2026-12-18
+Engine lib tests that still fail under the new Save routing. They encode the OLD rule (Save writes any format); I did not rewrite them, since that changes what they guard:
+- tests::markdown_saved_as_markdown_moves_to_the_new_file, tests::word_2003_xml_saves_through_the_save_commands: Save As to .md/.xml is now refused (use Export).
+- tests::an_if_unchanged_save_leaves_a_file_another_program_changed, tests::pdf_save_with_metric_notices_respects_password_policy: "a copy over the file is the file now" conflicts with "an export never overwrites".
+Decide: keep those behaviours via Export, or move these tests to the Export path.
+Not caused by routing (need a look): file_access lint flags aive_save.rs:123 std::fs use; one_page_is_restored_when_the_document_is_reopened; German hyphenation (needs craft-i18n); named-pipe test times out in the sandbox.
