@@ -492,6 +492,18 @@ fn save(s: &mut Session, v: &Value) -> CmdResult {
     // has no original to protect: the writer saves it. Other formats are copies, through File › Export.
     #[cfg(not(target_arch = "wasm32"))]
     let own_opened_docx = ext == "docx" && s.password.is_none() && s.path.as_deref() == Some(path.as_path()) && crate::aive_save::recorded(&path).is_some();
+    // Decision 12: a password-protected .docx opened from disk is never overwritten by the writer. Save As writes a new file.
+    #[cfg(not(target_arch = "wasm32"))]
+    if !as_copy
+        && ext == "docx"
+        && s.password.is_some()
+        && s.path.as_deref() == Some(path.as_path())
+        && crate::aive_save::recorded(&path).is_some()
+    {
+        return Err(CmdError::Failed(
+            "This file is password-protected, so AIVE can't save it without risking formatting. Use Save As to write a new file.".into(),
+        ));
+    }
     #[cfg(not(target_arch = "wasm32"))]
     if !as_copy && !own_opened_docx && !["docx", "docm", "dotx", "dotm", "pdf", "png", "txt", "md", "html"].contains(&ext.as_str()) {
         return Err(CmdError::Failed(format!(
